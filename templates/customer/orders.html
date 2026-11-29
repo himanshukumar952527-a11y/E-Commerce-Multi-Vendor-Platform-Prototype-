@@ -1,492 +1,87 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders | MarketHub</title>
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import pager %}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+{% block title %}
+    Orders
+{% endblock %}
 
-    <style>
-        .orders-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+{% block content %}
 
-        .orders-stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-            margin: 25px 0;
-        }
+    <h1>My orders</h1>
 
-        .order-stat {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-        }
+    {% if items %}
 
-        .order-stat h2 {
-            color: #102a43;
-            margin: 10px 0 5px;
-        }
+        <div class="card">
 
-        .order-stat p {
-            color: #64748b;
-            font-size: 14px;
-        }
+            <table>
 
-        .orders-section {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-        }
+                <tr>
+                    <th>Order</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Fulfilment</th>
+                </tr>
 
-        .orders-controls {
-            display: flex;
-            gap: 12px;
-            margin: 20px 0;
-        }
+                {% for o in items %}
 
-        .orders-controls input,
-        .orders-controls select {
-            padding: 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-        }
-
-        .orders-controls input {
-            flex: 1;
-        }
-
-        .orders-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 750px;
-        }
-
-        .orders-table th,
-        .orders-table td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-        }
-
-        .orders-table th {
-            background: #f8fafc;
-            color: #334155;
-        }
-
-        .order-status {
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .status-delivered {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .status-processing {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .status-pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-cancelled {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .order-btn {
-            border: none;
-            padding: 7px 11px;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 2px;
-        }
-
-        .view-btn {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .cancel-btn {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-
-        .orders-table-wrapper {
-            overflow-x: auto;
-        }
-
-        .empty-orders {
-            display: none;
-            text-align: center;
-            padding: 40px;
-            color: #64748b;
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-        }
-
-        .order-modal {
-            background: white;
-            padding: 28px;
-            width: 100%;
-            max-width: 500px;
-            border-radius: 12px;
-            max-height: 85vh;
-            overflow-y: auto;
-        }
-
-        .order-modal h2 {
-            color: #102a43;
-            margin-bottom: 20px;
-        }
-
-        .modal-detail {
-            margin: 12px 0;
-            color: #475569;
-        }
-
-        .modal-actions {
-            text-align: right;
-            margin-top: 25px;
-        }
-
-        .close-modal {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 6px;
-            background: #102a43;
-            color: white;
-            cursor: pointer;
-        }
-
-        @media(max-width: 850px) {
-            .orders-stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media(max-width: 550px) {
-            .orders-stats {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .orders-controls {
-                flex-direction: column;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<main class="orders-container">
-
-    <a href="/customer/dashboard">← Back to Dashboard</a>
-
-    <div class="welcome-section" style="margin-top:20px;">
-        <h1>My Orders</h1>
-        <p>View and track all your orders.</p>
-    </div>
-
-    <section class="orders-stats">
-
-        <div class="order-stat">
-            <p>Total Orders</p>
-            <h2 id="totalOrders">5</h2>
-        </div>
-
-        <div class="order-stat">
-            <p>Pending</p>
-            <h2 id="pendingOrders">1</h2>
-        </div>
-
-        <div class="order-stat">
-            <p>Processing</p>
-            <h2 id="processingOrders">1</h2>
-        </div>
-
-        <div class="order-stat">
-            <p>Delivered</p>
-            <h2 id="deliveredOrders">2</h2>
-        </div>
-
-    </section>
-
-    <section class="orders-section">
-
-        <h2>Order History</h2>
-
-        <div class="orders-controls">
-            <input type="text" id="orderSearch"
-                   placeholder="Search by Order ID or Product...">
-
-            <select id="orderStatusFilter">
-                <option value="all">All Orders</option>
-                <option value="pending">Pending</option>
-                <option value="processing">Processing</option>
-                <option value="delivered">Delivered</option>
-                <option value="cancelled">Cancelled</option>
-            </select>
-        </div>
-
-        <div class="orders-table-wrapper">
-            <table class="orders-table">
-
-                <thead>
                     <tr>
-                        <th>Order ID</th>
-                        <th>Product</th>
-                        <th>Date</th>
-                        <th>Amount</th>
-                        <th>Payment</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
 
-                <tbody id="customerOrdersBody">
-
-                    <tr data-status="delivered"
-                        data-payment="paid"
-                        data-product="Casual Sports Shoes">
-                        <td>MH1001</td>
-                        <td>Casual Sports Shoes</td>
-                        <td>20 Nov 2026</td>
-                        <td>₹1,349</td>
-                        <td>UPI - Paid</td>
-                        <td><span class="order-status status-delivered">Delivered</span></td>
                         <td>
-                            <button class="order-btn view-btn">View</button>
+                            <a href="{{ url_for('customer.order_details', oid=o.id) }}">
+                                {{ o.order_number }}
+                            </a>
                         </td>
-                    </tr>
 
-                    <tr data-status="processing"
-                        data-payment="paid"
-                        data-product="Wireless Headphones">
-                        <td>MH1002</td>
-                        <td>Wireless Headphones</td>
-                        <td>24 Nov 2026</td>
-                        <td>₹1,549</td>
-                        <td>Card - Paid</td>
-                        <td><span class="order-status status-processing">Processing</span></td>
                         <td>
-                            <button class="order-btn view-btn">View</button>
-                            <button class="order-btn cancel-btn">Cancel</button>
+                            {{ o.placed_at|c_dt }}
                         </td>
-                    </tr>
 
-                    <tr data-status="pending"
-                        data-payment="pending"
-                        data-product="Premium Backpack">
-                        <td>MH1003</td>
-                        <td>Premium Backpack</td>
-                        <td>26 Nov 2026</td>
-                        <td>₹949</td>
-                        <td>COD - Pending</td>
-                        <td><span class="order-status status-pending">Pending</span></td>
                         <td>
-                            <button class="order-btn view-btn">View</button>
-                            <button class="order-btn cancel-btn">Cancel</button>
+                            {{ o.total_amount|c_inr }}
                         </td>
-                    </tr>
 
-                    <tr data-status="delivered"
-                        data-payment="paid"
-                        data-product="Smart Watch">
-                        <td>MH1004</td>
-                        <td>Smart Watch</td>
-                        <td>27 Nov 2026</td>
-                        <td>₹2,049</td>
-                        <td>UPI - Paid</td>
-                        <td><span class="order-status status-delivered">Delivered</span></td>
                         <td>
-                            <button class="order-btn view-btn">View</button>
+                            <span class="pill">
+                                {{ o.status|c_status }}
+                            </span>
                         </td>
-                    </tr>
 
-                    <tr data-status="cancelled"
-                        data-payment="pending"
-                        data-product="Bluetooth Speaker">
-                        <td>MH1005</td>
-                        <td>Bluetooth Speaker</td>
-                        <td>28 Nov 2026</td>
-                        <td>₹799</td>
-                        <td>COD - Pending</td>
-                        <td><span class="order-status status-cancelled">Cancelled</span></td>
                         <td>
-                            <button class="order-btn view-btn">View</button>
+                            {{ (o.sub_statuses or '')|c_status }}
                         </td>
+
                     </tr>
 
-                </tbody>
+                {% endfor %}
 
             </table>
+
         </div>
 
-        <div class="empty-orders" id="emptyOrders">
-            <h2>📦</h2>
-            <p>No matching orders found.</p>
+        <div class="pager">
+
+            {% if page > 1 %}
+                <a class="btn sec sm" href="?page={{ page - 1 }}">
+                    &laquo; Newer
+                </a>
+            {% endif %}
+
+            {% if items|length == 10 %}
+                <a class="btn sec sm" href="?page={{ page + 1 }}">
+                    Older &raquo;
+                </a>
+            {% endif %}
+
         </div>
 
-    </section>
+    {% else %}
 
-</main>
-
-<!-- Order Details Modal -->
-<div class="modal-overlay" id="orderDetailsModal">
-    <div class="order-modal">
-        <h2>Order Details</h2>
-        <div id="orderDetailsContent"></div>
-
-        <div class="modal-actions">
-            <button class="close-modal" id="closeOrderModal">
-                Close
-            </button>
+        <div class="card empty">
+            No orders yet.
         </div>
-    </div>
-</div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+    {% endif %}
 
-    const tableBody = document.getElementById("customerOrdersBody");
-    const searchInput = document.getElementById("orderSearch");
-    const statusFilter = document.getElementById("orderStatusFilter");
-    const emptyMessage = document.getElementById("emptyOrders");
-
-    const modal = document.getElementById("orderDetailsModal");
-    const detailsContent = document.getElementById("orderDetailsContent");
-
-    function updateStats() {
-
-        const rows = [...tableBody.querySelectorAll("tr")];
-
-        const count = status =>
-            rows.filter(row => row.dataset.status === status).length;
-
-        document.getElementById("totalOrders").textContent = rows.length;
-        document.getElementById("pendingOrders").textContent = count("pending");
-        document.getElementById("processingOrders").textContent = count("processing");
-        document.getElementById("deliveredOrders").textContent = count("delivered");
-    }
-
-    function filterOrders() {
-
-        const search = searchInput.value.trim().toLowerCase();
-        const selectedStatus = statusFilter.value;
-
-        let visibleCount = 0;
-
-        tableBody.querySelectorAll("tr").forEach(row => {
-
-            const matchesSearch =
-                row.textContent.toLowerCase().includes(search);
-
-            const matchesStatus =
-                selectedStatus === "all" ||
-                row.dataset.status === selectedStatus;
-
-            if (matchesSearch && matchesStatus) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
-            }
-        });
-
-        emptyMessage.style.display =
-            visibleCount === 0 ? "block" : "none";
-    }
-
-    searchInput.addEventListener("input", filterOrders);
-    statusFilter.addEventListener("change", filterOrders);
-
-    tableBody.addEventListener("click", function (event) {
-
-        const row = event.target.closest("tr");
-        if (!row) return;
-
-        if (event.target.classList.contains("view-btn")) {
-
-            const cells = row.querySelectorAll("td");
-
-            detailsContent.innerHTML = `
-                <p class="modal-detail"><strong>Order ID:</strong> ${cells[0].textContent}</p>
-                <p class="modal-detail"><strong>Product:</strong> ${cells[1].textContent}</p>
-                <p class="modal-detail"><strong>Date:</strong> ${cells[2].textContent}</p>
-                <p class="modal-detail"><strong>Amount:</strong> ${cells[3].textContent}</p>
-                <p class="modal-detail"><strong>Payment:</strong> ${cells[4].textContent}</p>
-                <p class="modal-detail"><strong>Status:</strong> ${row.dataset.status}</p>
-            `;
-
-            modal.style.display = "flex";
-        }
-
-        if (event.target.classList.contains("cancel-btn")) {
-
-            if (row.dataset.status === "pending" ||
-                row.dataset.status === "processing") {
-
-                const orderId = row.cells[0].textContent;
-
-                if (confirm("Are you sure you want to cancel " + orderId + "?")) {
-
-                    row.dataset.status = "cancelled";
-                    row.querySelector(".order-status").textContent = "Cancelled";
-                    row.querySelector(".order-status").className =
-                        "order-status status-cancelled";
-
-                    row.querySelector(".cancel-btn").remove();
-
-                    updateStats();
-                    filterOrders();
-
-                    alert("Order cancelled successfully! (Demo)");
-                }
-            }
-        }
-    });
-
-    document.getElementById("closeOrderModal")
-        .addEventListener("click", function () {
-            modal.style.display = "none";
-        });
-
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            modal.style.display = "none";
-        }
-    });
-
-    updateStats();
-    filterOrders();
-
-});
-</script>
-
-</body>
-</html>
+{% endblock %}

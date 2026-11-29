@@ -1,81 +1,242 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Dashboard | MarketHub</title>
+{% extends 'customer/_layout.html' %}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
-    
-</head>
+{% block title %}
+    Dashboard
+{% endblock %}
 
-<body>
+{% block content %}
 
-    <header class="navbar">
-        <a href="/" class="logo">Market<span>Hub</span></a>
-        <a href="/" class="back-home">Continue Shopping</a>
-    </header>
+    <!-- Welcome Section -->
+    <div class="hero">
 
-    <main class="dashboard">
+        <div>
+            <h1>
+                Welcome back, {{ g.user.full_name.split()[0] }}! 👋
+            </h1>
 
-        <section class="welcome-section">
-            <h1>Welcome to MarketHub! 👋</h1>
-            <p>Manage your shopping activities from one place.</p>
-        </section>
+            <p>
+                Discover products from trusted sellers and track your orders in one place.
+            </p>
+        </div>
 
-        <section class="dashboard-grid">
-
-            <a href="#" class="dashboard-card">
-                <div class="emoji">📦</div>
-                <h3>My Orders</h3>
-                <p>View and track your orders.</p>
+        <div>
+            <a class="btn" href="{{ url_for('customer.products') }}">
+                Start Shopping →
             </a>
 
-            <a href="#" class="dashboard-card">
-                <div class="emoji">🛒</div>
-                <h3>My Cart</h3>
-                <p>Review products in your cart.</p>
+            <a class="btn sec" href="{{ url_for('customer.orders') }}">
+                My Orders
             </a>
+        </div>
 
-            <a href="#" class="dashboard-card">
-                <div class="emoji">❤️</div>
-                <h3>Wishlist</h3>
-                <p>View your saved products.</p>
-            </a>
+    </div>
 
-            <a href="#" class="dashboard-card">
-                <div class="emoji">👤</div>
-                <h3>My Profile</h3>
-                <p>Manage your personal details.</p>
-            </a>
-            <!-- cart wala  -->
-             <a href="/customer/cart" class="dashboard-card"></a>
-             <!-- orders wala  -->
-            <a href="/customer/orders" class="dashboard-card"></a>
-            <!-- wishlist wala -->
-            <a href="/customer/wishlist" class="dashboard-card"></a>
-            <!-- profile wala -->
-            <a href="/customer/profile" class="dashboard-card"></a>
-        </section>
+    <!-- Dashboard Statistics -->
+    <div class="stats">
 
-        <section class="dashboard-section">
-            <h2>Recent Orders</h2>
-
-            <div class="empty-orders">
-                <div class="emoji">📦</div>
-                <h3>No orders yet!</h3>
-                <p>Your recent orders will appear here.</p>
-                <br>
-                <a href="/" class="auth-submit"
-                   style="display:inline-block; text-decoration:none;">
-                    Start Shopping
-                </a>
+        <div class="stat">
+            <i>📦</i>
+            <div>
+                <b>{{ st.total }}</b>
+                <span>Total orders</span>
             </div>
-        </section>
+        </div>
 
-    </main>
+        <div class="stat">
+            <i>⏳</i>
+            <div>
+                <b>{{ st.pending }}</b>
+                <span>Pending</span>
+            </div>
+        </div>
 
-</body>
-</html>
+        <div class="stat">
+            <i>✅</i>
+            <div>
+                <b>{{ st.completed }}</b>
+                <span>Completed</span>
+            </div>
+        </div>
+
+        <div class="stat">
+            <i>♡</i>
+            <div>
+                <b>{{ wl }}</b>
+                <span>Wishlist</span>
+            </div>
+        </div>
+
+        <div class="stat">
+            <i>🛒</i>
+            <div>
+                <b>{{ cart_count }}</b>
+                <span>Cart items</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="tiles">
+
+        <a class="tile" href="{{ url_for('customer.products') }}">
+            <i>🛍️</i>
+            Shop
+        </a>
+
+        <a class="tile" href="{{ url_for('customer.cart') }}">
+            <i>🛒</i>
+            Cart
+        </a>
+
+        <a class="tile" href="{{ url_for('customer.wishlist') }}">
+            <i>♡</i>
+            Wishlist
+        </a>
+
+        <a class="tile" href="{{ url_for('customer.addresses') }}">
+            <i>📍</i>
+            Addresses
+        </a>
+
+        <a class="tile" href="{{ url_for('customer.notifications') }}">
+            <i>🔔</i>
+            Alerts
+        </a>
+
+        <a class="tile" href="{{ url_for('customer.profile') }}">
+            <i>👤</i>
+            Profile
+        </a>
+
+    </div>
+
+    <!-- Recent Orders and Customer Profile -->
+    <div class="row">
+
+        <!-- Recent Orders -->
+        <div class="main">
+
+            <div class="card">
+
+                <h3>Recent orders</h3>
+
+                {% if recent %}
+
+                    <table>
+
+                        <tr>
+                            <th>Order</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+
+                        {% for o in recent %}
+
+                            <tr>
+
+                                <td>
+                                    <a href="{{ url_for('customer.order_details', oid=o.id) }}">
+                                        {{ o.order_number }}
+                                    </a>
+                                </td>
+
+                                <td>
+                                    {{ o.placed_at|c_dt }}
+                                </td>
+
+                                <td>
+                                    {{ o.total_amount|c_inr }}
+                                </td>
+
+                                <td>
+                                    <span class="pill">
+                                        {{ o.status|c_status }}
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </table>
+
+                {% else %}
+
+                    <div class="empty">
+
+                        No orders yet.
+
+                        <br>
+                        <br>
+
+                        <a class="btn" href="{{ url_for('customer.products') }}">
+                            Browse products
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Customer Profile -->
+        <div class="side">
+
+            <div class="card">
+
+                <h3>My profile</h3>
+
+                <p style="display: flex; gap: 12px; align-items: center;">
+
+                    <span
+                        class="avatar"
+                        style="width: 46px; height: 46px; font-size: 18px;"
+                    >
+                        {{ g.user.full_name[0]|upper }}
+                    </span>
+
+                    <span>
+
+                        <b>{{ g.user.full_name }}</b>
+
+                        <br>
+
+                        <span class="muted">
+
+                            {{ g.user.email }}
+
+                            {% if g.user.phone %}
+                                <br>
+                                {{ g.user.phone }}
+                            {% endif %}
+
+                        </span>
+
+                    </span>
+
+                </p>
+
+                <p class="muted">
+                    Member since
+                    {{ g.user.created_at|c_dt('%d %b %Y') }}
+                </p>
+
+                <a
+                    class="btn sec sm"
+                    href="{{ url_for('customer.profile') }}"
+                >
+                    Edit profile
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock %}

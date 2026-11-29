@@ -1,0 +1,128 @@
+
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
+
+{% block title %}
+    {{ p.name }}
+{% endblock %}
+
+{% block content %}
+
+    <div class="card row">
+
+        <!-- Product Images -->
+        <div class="side">
+
+            {% for i in (imgs or [{}]) %}
+
+                <img
+                    style="width: 100%; margin-bottom: 8px; border-radius: 8px;"
+                    src="{{ i.storage_path|c_img }}"
+                    alt="{{ i.alt_text or p.name }}"
+                >
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Product Information -->
+        <div class="main">
+
+            <h1>{{ p.name }}</h1>
+
+            <p class="muted">
+
+                {{ p.category }}
+
+                {% if p.brand %}
+                    · {{ p.brand }}
+                {% endif %}
+
+                · Sold by <b>{{ p.vendor }}</b>
+
+                · ★ {{ p.avg_rating }} ({{ p.review_count }})
+
+            </p>
+
+            <p>
+                {{ p.description or 'No description available.' }}
+            </p>
+
+            <!-- Product Variants and Add to Cart -->
+            {% if variants %}
+
+                <form
+                    method="post"
+                    action="{{ url_for('customer.cart_add') }}"
+                >
+
+                    {{ csrf() }}
+
+                    <select name="variant_id">
+
+                        {% for v in variants %}
+
+                            <option
+                                value="{{ v.id }}"
+                                {{ 'disabled' if v.avail <= 0 }}
+                            >
+                                {{ v.attributes.values()|join(' / ') or v.sku }}
+                                — {{ v.selling_price|c_inr }}
+                                (MRP {{ v.mrp|c_inr }},
+                                {{ v.mrp|c_discount(v.selling_price) }}% off)
+                                {{ ' — Out of stock' if v.avail <= 0 }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        max="10"
+                        style="width: 70px;"
+                    >
+
+                    <button type="submit" class="btn">
+                        Add to cart
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="muted">
+                    Currently unavailable.
+                </p>
+
+            {% endif %}
+
+            <!-- Wishlist -->
+            <form
+                method="post"
+                action="{{ url_for('customer.wishlist_toggle') }}"
+                style="margin-top: 10px;"
+            >
+
+                {{ csrf() }}
+
+                <input
+                    type="hidden"
+                    name="product_id"
+                    value="{{ p.id }}"
+                >
+
+                <button type="submit" class="btn sec">
+                    {{ '♥ Remove from wishlist' if in_wl else '♡ Add to wishlist' }}
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+{% endblock %}

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,6 +11,11 @@
           href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='auth.css') }}">
+    <style>
+        .flash{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:14px}
+        .flash.error{background:#fee2e2;color:#991b1b}
+        .flash.success{background:#dcfce7;color:#166534}
+    </style>
 </head>
 
 <body class="auth-page">
@@ -31,7 +35,13 @@
                 <p>Login to continue shopping with MarketHub.</p>
             </div>
 
-            <form id="loginForm">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% for cat, msg in messages %}
+                <div class="flash {{ cat }}">{{ msg }}</div>
+              {% endfor %}
+            {% endwith %}
+
+            <form id="loginForm" method="post" action="/login">
 
                 <div class="form-group">
                     <label for="email">Email Address</label>

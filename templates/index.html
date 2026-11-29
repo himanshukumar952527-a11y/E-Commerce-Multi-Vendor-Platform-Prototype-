@@ -1,235 +1,149 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>MarketHub | Online Shopping Marketplace</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .search-box form{display:flex;width:100%;gap:0}
+        .search-box form input{flex:1}
+        .category-card,.product-card a{text-decoration:none;color:inherit}
+        .product-image img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+        .mrp{text-decoration:line-through;color:#9ca3af;font-size:13px;margin-left:6px}
+        .off{color:#16a34a;font-size:13px;margin-left:6px}
+        .empty-note{grid-column:1/-1;text-align:center;color:#6b7280;padding:30px}
+    </style>
 </head>
 
 <body>
+    {% set icons = {'Electronics':'📱','Fashion':'👕','Home & Living':'🏠','Beauty':'💄','Accessories':'⌚'} %}
 
-    <!-- Top Announcement -->
     <div class="announcement">
         Welcome to MarketHub! Discover products from multiple sellers.
     </div>
 
-    <!-- Navbar -->
     <header class="navbar">
-
-        <div class="logo">
-            Market<span>Hub</span>
-        </div>
+        <a href="/" class="logo" style="text-decoration:none">Market<span>Hub</span></a>
 
         <div class="search-box">
-            <input type="text"
-                   id="searchInput"
-                   placeholder="Search for products, brands and more...">
-            <button id="searchButton">Search</button>
+            <form action="/customer/products" method="get">
+                <input type="text" name="q" placeholder="Search for products, brands and more...">
+                <button type="submit">Search</button>
+            </form>
         </div>
 
         <nav class="nav-links">
-            <a href="#">Home</a>
-            <a href="#">Categories</a>
-            <a href="#">Become a Seller</a>
+            <a href="/">Home</a>
+            <a href="/customer/products">Shop</a>
+            <a href="/vendor/register">Become a Seller</a>
         </nav>
 
         <div class="nav-actions">
-            <a href="/login" class="login-btn">Login</a>
-            <a href="#" class="cart-btn">Cart 🛒</a>
+            {% if logged_in %}
+                <a href="/customer/dashboard" class="login-btn">My Account</a>
+                <a href="/logout" class="login-btn">Logout</a>
+            {% else %}
+                <a href="/login" class="login-btn">Login</a>
+                <a href="/register" class="login-btn">Register</a>
+            {% endif %}
+            <a href="/customer/cart" class="cart-btn">Cart 🛒</a>
         </div>
-
     </header>
 
-    <!-- Hero Section -->
     <section class="hero">
-
         <div class="hero-content">
             <span class="hero-tag">ONE MARKETPLACE, ENDLESS CHOICES</span>
-
-            <h1>
-                Everything You Need,
-                <span>All in One Place.</span>
-            </h1>
-
-            <p>
-                Explore thousands of products from trusted sellers.
-                Great choices, exciting deals and a better shopping experience.
-            </p>
-
-            <a href="#products" class="shop-btn">Explore Products →</a>
+            <h1>Everything You Need, <span>All in One Place.</span></h1>
+            <p>Explore products from trusted sellers. Great choices, exciting deals and a better shopping experience.</p>
+            <a href="/customer/products" class="shop-btn">Explore Products →</a>
         </div>
-
-        <div class="hero-image">
-            <div class="hero-image-placeholder">
-                🛍️
-            </div>
-        </div>
-
+        <div class="hero-image"><div class="hero-image-placeholder">🛍️</div></div>
     </section>
 
-    <!-- Categories -->
     <section class="categories section-container">
-
         <div class="section-heading">
             <div>
                 <h2>Shop by Category</h2>
                 <p>Explore our wide range of categories.</p>
             </div>
-
-            <a href="#">View All →</a>
+            <a href="/customer/products">View All →</a>
         </div>
-
         <div class="category-grid">
-
-            <div class="category-card">
-                <div class="category-icon">👕</div>
-                <h3>Fashion</h3>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">📱</div>
-                <h3>Electronics</h3>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">🏠</div>
-                <h3>Home & Living</h3>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">💄</div>
-                <h3>Beauty</h3>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">⌚</div>
-                <h3>Accessories</h3>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">🎒</div>
-                <h3>More</h3>
-            </div>
-
+            {% for c in cats %}
+            <a class="category-card" href="/customer/products?category={{ c.id }}">
+                <div class="category-icon">{{ icons.get(c.name, '🛒') }}</div>
+                <h3>{{ c.name }}</h3>
+            </a>
+            {% else %}
+            <p class="empty-note">No categories yet.</p>
+            {% endfor %}
         </div>
-
     </section>
 
-    <!-- Featured Products -->
     <section class="products section-container" id="products">
-
         <div class="section-heading">
             <div>
                 <h2>Featured Products</h2>
-                <p>Handpicked products from our marketplace.</p>
+                <p>Latest products from our sellers.</p>
             </div>
-
-            <a href="#">View All →</a>
+            <a href="/customer/products">View All →</a>
         </div>
-
         <div class="product-grid" id="productGrid">
-
+            {% for p in products %}
             <div class="product-card">
-                <div class="product-image">👟</div>
+                <a href="/customer/products/{{ p.id }}">
+                    <div class="product-image"><img src="{{ p.img|c_img }}" alt="{{ p.name }}"></div>
+                </a>
                 <div class="product-info">
-                    <span class="product-category">Footwear</span>
-                    <h3>Casual Sports Shoes</h3>
-                    <p class="price">₹1,299</p>
-                    <button class="add-cart-btn">Add to Cart</button>
+                    <span class="product-category">{{ p.category }}</span>
+                    <h3>{{ p.name }}</h3>
+                    <p class="price">{{ p.price|c_inr }}
+                        {% if p.mrp|c_discount(p.price) %}<span class="mrp">{{ p.mrp|c_inr }}</span><span class="off">{{ p.mrp|c_discount(p.price) }}% off</span>{% endif %}
+                    </p>
+                    <a href="/customer/products/{{ p.id }}" class="add-cart-btn" style="display:block;text-align:center;text-decoration:none">View Product</a>
                 </div>
             </div>
-
-            <div class="product-card">
-                <div class="product-image">🎧</div>
-                <div class="product-info">
-                    <span class="product-category">Electronics</span>
-                    <h3>Wireless Headphones</h3>
-                    <p class="price">₹1,499</p>
-                    <button class="add-cart-btn">Add to Cart</button>
-                </div>
-            </div>
-
-            <div class="product-card">
-                <div class="product-image">⌚</div>
-                <div class="product-info">
-                    <span class="product-category">Accessories</span>
-                    <h3>Smart Watch</h3>
-                    <p class="price">₹1,999</p>
-                    <button class="add-cart-btn">Add to Cart</button>
-                </div>
-            </div>
-
-            <div class="product-card">
-                <div class="product-image">🎒</div>
-                <div class="product-info">
-                    <span class="product-category">Lifestyle</span>
-                    <h3>Premium Backpack</h3>
-                    <p class="price">₹899</p>
-                    <button class="add-cart-btn">Add to Cart</button>
-                </div>
-            </div>
-
+            {% else %}
+            <p class="empty-note">No products available yet. Please check back soon.</p>
+            {% endfor %}
         </div>
-
     </section>
 
-    <!-- Seller Banner -->
     <section class="seller-banner section-container">
-
         <div>
             <h2>Grow Your Business With MarketHub</h2>
             <p>Join our marketplace and reach more customers.</p>
         </div>
-
-        <a href="/register" class="seller-btn">Become a Seller →</a>
-
+        <a href="/vendor/register" class="seller-btn">Become a Seller →</a>
     </section>
 
-    <!-- Footer -->
     <footer class="footer">
-
         <div class="footer-content">
-
             <div class="footer-brand">
                 <h2>Market<span>Hub</span></h2>
                 <p>Your trusted multivendor shopping destination.</p>
             </div>
-
             <div>
                 <h3>Quick Links</h3>
                 <a href="/">Home</a>
-                <a href="#">About Us</a>
-                <a href="#">Contact Us</a>
+                <a href="/customer/products">Shop</a>
+                <a href="/customer/dashboard">My Account</a>
             </div>
-
             <div>
                 <h3>Customer Support</h3>
-                <a href="#">Help Center</a>
-                <a href="#">Orders</a>
-                <a href="#">Returns</a>
+                <a href="/customer/orders">Orders</a>
+                <a href="/customer/wishlist">Wishlist</a>
+                <a href="/customer/notifications">Notifications</a>
             </div>
-
             <div>
                 <h3>For Sellers</h3>
-                <a href="/register">Become a Seller</a>
-                <a href="#">Seller Support</a>
+                <a href="/vendor/register">Become a Seller</a>
+                <a href="/vendor/dashboard">Seller Dashboard</a>
             </div>
-
         </div>
-
-        <div class="footer-bottom">
-            © 2026 MarketHub. All rights reserved.
-        </div>
-
+        <div class="footer-bottom">© 2026 MarketHub. All rights reserved.</div>
     </footer>
-
-    <script src="{{ url_for('static', filename='main.js') }}"></script>
-
 </body>
 </html>

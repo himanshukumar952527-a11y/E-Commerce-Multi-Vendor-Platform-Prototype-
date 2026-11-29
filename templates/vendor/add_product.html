@@ -1,281 +1,242 @@
 
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "vendor/_layout.html" %}
 
-    <title>Add New Product | MarketHub</title>
+{% block title %}
+    {{ 'Edit' if mode == 'edit' else 'Add' }} Product
+{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+{% block content %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='auth.css') }}">
+<h1>
+    {{ 'Edit Product' if mode == 'edit' else 'Add Product' }}
+</h1>
 
-    <style>
-        .product-page {
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+<form
+    method="post"
+    enctype="multipart/form-data"
+    class="card"
+    action="{{ url_for('vendor.edit_product', variant_id=item.variant_id) if mode == 'edit' else url_for('vendor.add_product') }}"
+>
 
-        .product-header {
-            margin-bottom: 25px;
-        }
+    <!-- Product Basic Information -->
 
-        .product-header h1 {
-            color: #102a43;
-            margin-bottom: 8px;
-        }
+    <div class="row">
 
-        .product-header p {
-            color: #64748b;
-        }
-
-        .product-form-card {
-            background: white;
-            padding: 30px;
-            border-radius: 14px;
-            border: 1px solid #eee;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
-        }
-
-        .form-section {
-            margin-bottom: 30px;
-        }
-
-        .form-section h3 {
-            color: #102a43;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .product-form-card .form-group {
-            margin-bottom: 20px;
-        }
-
-        .product-form-card label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #334155;
-        }
-
-        .product-form-card input,
-        .product-form-card select,
-        .product-form-card textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #dbe2ea;
-            border-radius: 7px;
-            font-size: 14px;
-            box-sizing: border-box;
-        }
-
-        .product-form-card textarea {
-            resize: vertical;
-        }
-
-        .product-form-card input:focus,
-        .product-form-card select:focus,
-        .product-form-card textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-
-        .image-upload {
-            padding: 25px;
-            border: 2px dashed #cbd5e1;
-            border-radius: 10px;
-            text-align: center;
-            background: #f8fafc;
-        }
-
-        .image-upload p {
-            color: #64748b;
-            margin-bottom: 12px;
-        }
-
-        .product-actions {
-            display: flex;
-            gap: 15px;
-            justify-content: flex-end;
-            margin-top: 25px;
-        }
-
-        .cancel-btn {
-            padding: 12px 22px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            text-decoration: none;
-            color: #334155;
-        }
-
-        .save-btn {
-            padding: 12px 22px;
-            border: none;
-            border-radius: 7px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .save-btn:hover {
-            background: #1d4ed8;
-        }
-
-        @media (max-width: 650px) {
-            .form-row {
-                grid-template-columns: 1fr;
-                gap: 0;
-            }
-
-            .product-form-card {
-                padding: 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <header class="auth-navbar">
-        <a href="/" class="logo">Market<span>Hub</span></a>
-        <a href="/vendor/dashboard" class="back-home">
-            ← Back to Dashboard
-        </a>
-    </header>
-
-    <main class="product-page">
-
-        <div class="product-header">
-            <h1>Add New Product</h1>
-            <p>Add a new product to your MarketHub store.</p>
+        <div>
+            <label>Product name</label>
+            <input
+                name="name"
+                minlength="3"
+                maxlength="200"
+                value="{{ f.get('name','') }}"
+                required
+            >
         </div>
 
-        <section class="product-form-card">
+        <div>
+            <label>Category</label>
 
-            <form id="addProductForm">
+            <select name="category_id" required>
+                <option value="">Select…</option>
 
-                <!-- Basic Information -->
-                <div class="form-section">
+                {% for c in cats %}
+                    <option
+                        value="{{ c.id }}"
+                        {{ 'selected' if f.get('category_id')|string == c.id|string }}
+                    >
+                        {{ c.name }}
+                    </option>
+                {% endfor %}
 
-                    <h3>Basic Product Information</h3>
+            </select>
+        </div>
 
-                    <div class="form-group">
-                        <label for="product_name">Product Name *</label>
-                        <input type="text" id="product_name"
-                               placeholder="Enter product name"
-                               maxlength="200" required>
-                    </div>
+        <div>
+            <label>Brand</label>
 
-                    <div class="form-row">
+            <select name="brand_id">
+                <option value="">None</option>
 
-                        <div class="form-group">
-                            <label for="category">Category *</label>
-                            <select id="category" required>
-                                <option value="">Select Category</option>
-                                <option value="fashion">Fashion</option>
-                                <option value="electronics">Electronics</option>
-                                <option value="home">Home & Living</option>
-                                <option value="beauty">Beauty</option>
-                                <option value="accessories">Accessories</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
+                {% for b in brands %}
+                    <option
+                        value="{{ b.id }}"
+                        {{ 'selected' if f.get('brand_id')|string == b.id|string }}
+                    >
+                        {{ b.name }}
+                    </option>
+                {% endfor %}
 
-                        <div class="form-group">
-                            <label for="brand">Brand</label>
-                            <input type="text" id="brand"
-                                   placeholder="Enter brand name">
-                        </div>
+            </select>
+        </div>
 
-                    </div>
+        <div>
+            <label>Status</label>
 
-                    <div class="form-group">
-                        <label for="description">Product Description *</label>
-                        <textarea id="description" rows="5"
-                                  placeholder="Describe your product..."
-                                  required></textarea>
-                    </div>
+            <select name="status">
 
-                </div>
+                {% for s in ['draft','active','inactive'] %}
+                    <option
+                        value="{{ s }}"
+                        {{ 'selected' if f.get('status','draft') == s }}
+                    >
+                        {{ s|capitalize }}
+                    </option>
+                {% endfor %}
 
-                <!-- Pricing -->
-                <div class="form-section">
+            </select>
+        </div>
 
-                    <h3>Pricing Information</h3>
+    </div>
 
-                    <div class="form-row">
 
-                        <div class="form-group">
-                            <label for="price">Selling Price (₹) *</label>
-                            <input type="number" id="price"
-                                   min="0.01" step="0.01"
-                                   placeholder="Enter selling price"
-                                   required>
-                        </div>
+    <!-- Product Description -->
 
-                        <div class="form-group">
-                            <label for="mrp">Maximum Retail Price (₹)</label>
-                            <input type="number" id="mrp"
-                                   min="0.01" step="0.01"
-                                   placeholder="Enter MRP">
-                        </div>
+    <label>Description</label>
 
-                    </div>
+    <textarea name="description" rows="3">{{ f.get('description','') or '' }}</textarea>
 
-                    <div class="form-group">
-                        <label for="sku">Product SKU</label>
-                        <input type="text" id="sku"
-                               placeholder="Enter unique product SKU">
-                    </div>
 
-                </div>
+    <!-- Product Pricing and Additional Details -->
 
-                <!-- Product Image -->
-                <div class="form-section">
+    <div class="row">
 
-                    <h3>Product Images</h3>
+        <div>
+            <label>SKU</label>
 
-                    <div class="image-upload">
-                        <p>Upload product images (JPG, PNG, WEBP)</p>
+            <input
+                name="sku"
+                value="{{ f.get('sku','') }}"
+                {{ 'readonly' if mode == 'edit' else 'required' }}
+            >
+        </div>
 
-                        <input type="file" id="product_images"
-                               accept="image/jpeg,image/png,image/webp"
-                               multiple>
-                    </div>
+        <div>
+            <label>MRP (₹)</label>
 
-                </div>
+            <input
+                name="mrp"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value="{{ f.get('mrp','') }}"
+                required
+            >
+        </div>
 
-                <!-- Actions -->
-                <div class="product-actions">
+        <div>
+            <label>Selling price (₹)</label>
 
-                    <a href="/vendor/dashboard" class="cancel-btn">
-                        Cancel
-                    </a>
+            <input
+                name="selling_price"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value="{{ f.get('selling_price','') }}"
+                required
+            >
+        </div>
 
-                    <button type="submit" class="save-btn">
-                        Save Product
-                    </button>
+        <div>
+            <label>Weight (grams)</label>
 
-                </div>
+            <input
+                name="weight_grams"
+                type="number"
+                min="1"
+                value="{{ f.get('weight_grams','') or '' }}"
+            >
+        </div>
 
-            </form>
+        <div>
+            <label>Colour</label>
 
-        </section>
+            <input
+                name="color"
+                value="{{ f.get('color','') }}"
+            >
+        </div>
 
-    </main>
-<script src="{{ url_for('static', filename='main.js') }}"></script>
-</body>
-</html>
+        <div>
+            <label>Size</label>
+
+            <input
+                name="size"
+                value="{{ f.get('size','') }}"
+            >
+        </div>
+
+
+        <!-- Opening Stock and Stock Threshold -->
+
+        {% if mode != 'edit' %}
+
+            <div>
+                <label>Opening stock</label>
+
+                <input
+                    name="quantity"
+                    type="number"
+                    min="0"
+                    value="{{ f.get('quantity','0') }}"
+                >
+            </div>
+
+            <div>
+                <label>Low-stock alert at</label>
+
+                <input
+                    name="low_stock_threshold"
+                    type="number"
+                    min="0"
+                    value="{{ f.get('low_stock_threshold','5') }}"
+                >
+            </div>
+
+        {% endif %}
+
+
+        <!-- Product Image Upload -->
+
+        <div>
+            <label>Image (upload)</label>
+
+            <input
+                type="file"
+                name="image"
+                accept="image/*"
+            >
+        </div>
+
+        <div>
+            <label>…or image URL</label>
+
+            <input
+                name="image_url"
+                value="{{ f.get('image_url','') }}"
+            >
+        </div>
+
+    </div>
+
+
+    <!-- Form Actions -->
+
+    <p>
+
+        <button class="btn">
+            {{ 'Save changes' if mode == 'edit' else 'Add product' }}
+        </button>
+
+        <a
+            class="btn ghost"
+            href="{{ url_for('vendor.manage_products') }}"
+        >
+            Cancel
+        </a>
+
+    </p>
+
+</form>
+
+{% endblock %}

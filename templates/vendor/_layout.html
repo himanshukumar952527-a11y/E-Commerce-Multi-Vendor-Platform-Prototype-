@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Vendor{% endblock %} · MarketHub</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/vendor.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="shell">
+
+        {% if vendor %}
+            <aside class="side">
+
+                <h2>🛍 {{ vendor.business_name }}</h2>
+
+                {% for ep, label in [
+                    ('vendor.dashboard', 'Dashboard'),
+                    ('vendor.add_product', 'Add Product'),
+                    ('vendor.manage_products', 'Manage Products'),
+                    ('vendor.inventory', 'Inventory'),
+                    ('vendor.orders', 'Orders'),
+                    ('vendor.sales', 'Sales'),
+                    ('vendor.store_profile', 'Store Profile'),
+                    ('vendor.payouts', 'Payouts')
+                ] %}
+                    <a
+                        href="{{ url_for(ep) }}"
+                        class="{{ 'on' if request.endpoint == ep }}"
+                    >
+                        {{ label }}
+                    </a>
+                {% endfor %}
+
+            </aside>
+        {% endif %}
+
+        <main class="main {{ '' if vendor else 'full' }}">
+
+            {% with msgs = get_flashed_messages(with_categories=true) %}
+                {% for cat, m in msgs %}
+                    <div class="alert {{ cat }}">
+                        {{ m }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            {% if vendor and vendor.status != 'approved' %}
+                <div class="alert warning">
+                    Store status:
+                    <b>{{ vendor.status|replace('_', ' ') }}</b>
+
+                    {% if vendor.status_reason %}
+                        — {{ vendor.status_reason }}
+                    {% endif %}
+
+                    . Products stay in draft until an admin approves your store.
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+</body>
+</html>

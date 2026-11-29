@@ -1,0 +1,187 @@
+
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
+
+{% block title %}
+    {{ o.order_number }}
+{% endblock %}
+
+{% block content %}
+
+    <h1>Order {{ o.order_number }}</h1>
+
+    <div class="row">
+
+        <!-- Order Details and Vendor-wise Suborders -->
+        <div class="main">
+
+            {% for s in subs %}
+
+                <div class="card">
+
+                    <b>{{ s.vendor }}</b>
+
+                    <span class="pill">
+                        {{ s.status|c_status }}
+                    </span>
+
+                    <span class="muted">
+                        {{ s.sub_order_number }}
+                    </span>
+
+                    <table>
+
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+
+                        {% for i in s['items'] %}
+
+                            <tr>
+
+                                <td>
+                                    {{ i.product_name }}
+                                    <br>
+                                    <span class="muted">
+                                        {{ i.sku }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ i.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ i.unit_price|c_inr }}
+                                </td>
+
+                                <td>
+                                    {{ i.line_total|c_inr }}
+                                </td>
+
+                                <td>
+                                    {{ i.status|c_status }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </table>
+
+                    <p style="text-align: right;">
+                        Sub-order total:
+                        <b>{{ s.total_amount|c_inr }}</b>
+                    </p>
+
+                    {% if s.status in ('pending_payment', 'confirmed') %}
+
+                        <form
+                            method="post"
+                            action="{{ url_for('customer.sub_order_cancel', sid=s.id) }}"
+                            onsubmit="return confirm('Cancel this part of the order?')"
+                        >
+
+                            {{ csrf() }}
+
+                            <button type="submit" class="btn red sm">
+                                Cancel this shipment
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Order Summary and Delivery Address -->
+        <div class="side">
+
+            <div class="card">
+
+                <h3>Summary</h3>
+
+                <p>
+                    Placed: {{ o.placed_at|c_dt }}
+                </p>
+
+                <p>
+                    Items: {{ o.subtotal_amount|c_inr }}
+                    <br>
+
+                    Tax: {{ o.tax_amount|c_inr }}
+                    <br>
+
+                    Shipping: {{ o.shipping_amount|c_inr }}
+                    <br>
+
+                    <b>
+                        Total: {{ o.total_amount|c_inr }}
+                    </b>
+                </p>
+
+                <p>
+                    Order status:
+                    <span class="pill">
+                        {{ o.status|c_status }}
+                    </span>
+                </p>
+
+                {% if pay %}
+
+                    <p>
+                        Payment:
+                        {{ pay.method|c_status }}
+                        —
+                        {{ pay.status|c_status }}
+
+                        {% if pay.paid_at %}
+                            <br>
+                            <span class="muted">
+                                {{ pay.paid_at|c_dt }}
+                            </span>
+                        {% endif %}
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Delivery Address -->
+            <div class="card">
+
+                <h3>Delivery address</h3>
+
+                <p>
+                    {{ o.ship_name }},
+                    {{ o.ship_phone }}
+                    <br>
+
+                    {{ o.ship_line1 }}
+
+                    {% if o.ship_line2 %}
+                        , {{ o.ship_line2 }}
+                    {% endif %}
+
+                    <br>
+
+                    {{ o.ship_city }},
+                    {{ o.ship_state }}
+                    - {{ o.ship_postal_code }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock %}

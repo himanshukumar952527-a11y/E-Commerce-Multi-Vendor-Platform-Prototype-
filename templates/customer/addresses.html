@@ -1,0 +1,145 @@
+
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
+
+{% block title %}
+    Addresses
+{% endblock %}
+
+{% block content %}
+
+    <h1>My addresses</h1>
+
+    <!-- Saved Addresses -->
+    {% for a in addrs %}
+
+        <div class="card">
+
+            <b>{{ a.label or 'Address' }}</b>
+
+            {% if a.is_default %}
+                <span class="pill">Default</span>
+            {% endif %}
+
+            <p>
+
+                {{ a.recipient_name }},
+                {{ a.phone }}
+
+                <br>
+
+                {{ a.line1 }}
+
+                {% if a.line2 %}
+                    , {{ a.line2 }}
+                {% endif %}
+
+                <br>
+
+                {{ a.city }},
+                {{ a.state }}
+                - {{ a.postal_code }}
+
+            </p>
+
+            <!-- Edit Address -->
+            <details>
+
+                <summary class="btn sec sm">
+                    Edit
+                </summary>
+
+                <form
+                    method="post"
+                    action="{{ url_for('customer.address_save') }}"
+                    style="margin-top: 10px;"
+                >
+
+                    {{ csrf() }}
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="{{ a.id }}"
+                    >
+
+                    {% include 'customer/_addr_fields.html' %}
+
+                    <button type="submit" class="btn sm">
+                        Update
+                    </button>
+
+                </form>
+
+            </details>
+
+            <!-- Make Default Address -->
+            {% if not a.is_default %}
+
+                <form
+                    class="inline"
+                    method="post"
+                    action="{{ url_for('customer.address_default', aid=a.id) }}"
+                >
+
+                    {{ csrf() }}
+
+                    <button type="submit" class="btn sec sm">
+                        Make default
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <!-- Delete Address -->
+            <form
+                class="inline"
+                method="post"
+                action="{{ url_for('customer.address_delete', aid=a.id) }}"
+                onsubmit="return confirm('Delete this address?')"
+            >
+
+                {{ csrf() }}
+
+                <button type="submit" class="btn red sm">
+                    Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <div class="card empty">
+            No saved addresses yet.
+        </div>
+
+    {% endfor %}
+
+    <!-- Add New Address -->
+    <div class="card">
+
+        <h3>Add new address</h3>
+
+        <form
+            method="post"
+            action="{{ url_for('customer.address_save') }}"
+        >
+
+            {{ csrf() }}
+
+            {% set a = {} %}
+
+            {% include 'customer/_addr_fields.html' %}
+
+            <button type="submit" class="btn">
+                Save address
+            </button>
+
+        </form>
+
+    </div>
+
+{% endblock %}

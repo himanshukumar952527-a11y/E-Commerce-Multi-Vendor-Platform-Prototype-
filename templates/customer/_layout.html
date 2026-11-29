@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>
+        {% block title %}
+            MarketHub
+        {% endblock %}
+        | MarketHub
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/customer.css') }}"
+    >
+
+</head>
+
+<body>
+
+    {% set ep = request.endpoint or '' %}
+
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+
+        <div class="topbar-in">
+
+            <!-- Brand Logo -->
+            <a class="brand" href="/">
+                Market<span>Hub</span>
+            </a>
+
+            <!-- Product Search -->
+            <form
+                class="search"
+                action="{{ url_for('customer.products') }}"
+                method="get"
+            >
+
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Search products..."
+                    value="{{ request.args.get('q', '') }}"
+                >
+
+                <button type="submit">
+                    Search
+                </button>
+
+            </form>
+
+            <!-- Navigation Menu -->
+            <nav class="menu">
+
+                <a
+                    href="{{ url_for('customer.dashboard') }}"
+                    class="{{ 'on' if 'dashboard' in ep }}"
+                >
+                    Home
+                </a>
+
+                <a
+                    href="{{ url_for('customer.products') }}"
+                    class="{{ 'on' if 'product' in ep }}"
+                >
+                    Shop
+                </a>
+
+                <a
+                    href="{{ url_for('customer.orders') }}"
+                    class="{{ 'on' if 'order' in ep }}"
+                >
+                    Orders
+                </a>
+
+                <a
+                    href="{{ url_for('customer.wishlist') }}"
+                    class="{{ 'on' if 'wishlist' in ep }}"
+                >
+                    ♡ Wishlist
+                </a>
+
+                <a
+                    href="{{ url_for('customer.cart') }}"
+                    class="{{ 'on' if 'cart' in ep }}"
+                >
+
+                    🛒 Cart
+
+                    {% if cart_count %}
+                        <span class="badge">
+                            {{ cart_count }}
+                        </span>
+                    {% endif %}
+
+                </a>
+
+                <a
+                    href="{{ url_for('customer.notifications') }}"
+                    class="{{ 'on' if 'notif' in ep }}"
+                >
+
+                    🔔
+
+                    {% if unread_count %}
+                        <span class="badge">
+                            {{ unread_count }}
+                        </span>
+                    {% endif %}
+
+                </a>
+
+                <!-- Customer Profile -->
+                <a
+                    href="{{ url_for('customer.profile') }}"
+                    title="Profile"
+                >
+
+                    <span class="avatar">
+                        {{ (g.user.full_name or 'U')[0]|upper if g.user else 'U' }}
+                    </span>
+
+                </a>
+
+                <!-- Logout -->
+                <a href="/logout">
+                    Logout
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <!-- Main Content -->
+    <div class="wrap">
+
+        <!-- Flash Messages -->
+        {% with m = get_flashed_messages(with_categories=true) %}
+
+            {% for c, t in m %}
+
+                <div class="flash {{ c }}">
+                    {{ t }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        © 2026 MarketHub
+
+        ·
+
+        <a href="/">
+            Home
+        </a>
+
+        ·
+
+        <a href="{{ url_for('customer.addresses') }}">
+            My Addresses
+        </a>
+
+        ·
+
+        <a href="{{ url_for('customer.profile') }}">
+            Profile
+        </a>
+
+    </footer>
+
+</body>
+
+</html>

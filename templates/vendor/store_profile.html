@@ -1,220 +1,313 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Store Profile | MarketHub</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+{% extends "vendor/_layout.html" %}
 
-    <style>
-        .profile-container {
-            max-width: 950px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+{% block title %}
+    Store Profile
+{% endblock %}
 
-        .profile-card {
-            background: white;
-            padding: 30px;
-            border-radius: 14px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
-        }
+{% block content %}
 
-        .profile-card h2 {
-            color: #102a43;
-            margin-bottom: 25px;
-        }
+<!-- =====================================
+     PAGE HEADER
+====================================== -->
 
-        .profile-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
+<h1>
+    Store Profile
+    <span class="badge {{ profile.status }}">
+        {{ profile.status|replace('_',' ') }}
+    </span>
+</h1>
 
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
 
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
+<!-- =====================================
+     BUSINESS PROFILE FORM
+====================================== -->
 
-        .form-group label {
-            font-weight: 600;
-            color: #334155;
-        }
+<form method="post" class="card">
 
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font-size: 14px;
-        }
+    <input type="hidden" name="action" value="profile">
 
-        .form-group textarea {
-            min-height: 90px;
-            resize: vertical;
-        }
+    <h3>Business details</h3>
 
-        .save-btn {
-            background: #1769aa;
-            color: white;
-            padding: 13px 25px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-weight: 600;
-        }
+    <div class="row">
 
-        .save-btn:hover {
-            background: #102a43;
-        }
-
-        .profile-status {
-            display: inline-block;
-            background: #dcfce7;
-            color: #166534;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        @media(max-width: 650px) {
-            .profile-form {
-                grid-template-columns: 1fr;
-            }
-
-            .form-group.full {
-                grid-column: auto;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <main class="profile-container">
-
-        <a href="/vendor/dashboard">← Back to Dashboard</a>
-
-        <div class="welcome-section" style="margin-top:20px;">
-            <h1>Store Profile</h1>
-            <p>Manage your business information and store details.</p>
+        <div>
+            <label>Business name</label>
+            <input
+                name="business_name"
+                value="{{ profile.business_name }}"
+                required
+            >
         </div>
 
-        <section class="profile-card">
+        <div>
+            <label>Legal name</label>
+            <input
+                name="legal_name"
+                value="{{ profile.legal_name }}"
+                required
+            >
+        </div>
 
-            <span class="profile-status">Demo Store Profile</span>
+        <div>
+            <label>GST number</label>
+            <input
+                name="gst_number"
+                maxlength="15"
+                value="{{ profile.gst_number or '' }}"
+            >
+        </div>
 
-            <h2>Business Information</h2>
+        <div>
+            <label>PAN</label>
+            <input
+                name="pan_number"
+                maxlength="10"
+                value="{{ profile.pan_number or '' }}"
+            >
+        </div>
 
-            <form id="storeProfileForm" class="profile-form">
+        <div>
+            <label>Support email</label>
+            <input
+                type="email"
+                name="support_email"
+                value="{{ profile.support_email }}"
+                required
+            >
+        </div>
 
-                <div class="form-group">
-                    <label>Business Name</label>
-                    <input type="text" id="storeName"
-                           value="Fashion Hub" required>
-                </div>
+        <div>
+            <label>Support phone</label>
+            <input
+                name="support_phone"
+                value="{{ profile.support_phone }}"
+                required
+            >
+        </div>
 
-                <div class="form-group">
-                    <label>Owner Name</label>
-                    <input type="text" id="ownerName"
-                           value="Rahul Sharma" required>
-                </div>
+        <div>
+            <label>Bank account holder</label>
+            <input
+                name="bank_account_holder"
+                value="{{ profile.bank_account_holder }}"
+                required
+            >
+        </div>
 
-                <div class="form-group">
-                    <label>Business Email</label>
-                    <input type="email" id="storeEmail"
-                           value="fashionhub@example.com" required>
-                </div>
+        <div>
+            <label>Bank account number</label>
+            <input
+                name="bank_account_number"
+                inputmode="numeric"
+                placeholder="{{ '•••• saved securely — enter to replace' if profile.has_bank_number else 'Enter account number' }}"
+            >
+        </div>
 
-                <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="tel" id="storePhone"
-                           value="9876543210" maxlength="10" required>
-                </div>
+        <div>
+            <label>IFSC</label>
+            <input
+                name="bank_ifsc"
+                maxlength="11"
+                value="{{ profile.bank_ifsc }}"
+                required
+            >
+        </div>
 
-                <div class="form-group">
-                    <label>Business Category</label>
-                    <select id="storeCategory" required>
-                        <option value="Fashion" selected>Fashion</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Home & Living">Home & Living</option>
-                        <option value="Accessories">Accessories</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
+    </div>
 
-                <div class="form-group">
-                    <label>GSTIN (Optional)</label>
-                    <input type="text" id="storeGST"
-                           placeholder="Enter GSTIN">
-                </div>
+    <p>
+        <button class="btn">
+            Save profile
+        </button>
+    </p>
 
-                <div class="form-group full">
-                    <label>Business Address</label>
-                    <textarea id="storeAddress" required>New Delhi, India</textarea>
-                </div>
+</form>
 
-                <div class="form-group">
-                    <label>City</label>
-                    <input type="text" id="storeCity"
-                           value="New Delhi" required>
-                </div>
 
-                <div class="form-group">
-                    <label>State</label>
-                    <input type="text" id="storeState"
-                           value="Delhi" required>
-                </div>
+<!-- =====================================
+     REGISTERED & PICKUP ADDRESSES
+====================================== -->
 
-                <div class="form-group">
-                    <label>PIN Code</label>
-                    <input type="text" id="storePincode"
-                           value="110001" maxlength="6" required>
-                </div>
+{% for atype in ['registered','pickup'] %}
 
-                <div class="form-group full">
-                    <button type="submit" class="save-btn">
-                        Save Changes
-                    </button>
-                </div>
+    {% set a = addresses.get(atype) %}
 
-            </form>
+    <form method="post" class="card">
 
-        </section>
+        <input type="hidden" name="action" value="address">
 
-    </main>
+        <input
+            type="hidden"
+            name="address_type"
+            value="{{ atype }}"
+        >
 
-    <script>
-        document.getElementById("storeProfileForm")
-        .addEventListener("submit", function(event) {
-            event.preventDefault();
+        <h3>
+            {{ atype|capitalize }} address
+        </h3>
 
-            const phone = document.getElementById("storePhone").value;
-            const pincode = document.getElementById("storePincode").value;
+        <div class="row">
 
-            if (!/^[0-9]{10}$/.test(phone)) {
-                alert("Enter a valid 10-digit phone number.");
-                return;
-            }
+            <div>
+                <label>Line 1</label>
+                <input
+                    name="line1"
+                    value="{{ a.line1 if a else '' }}"
+                    required
+                >
+            </div>
 
-            if (!/^[0-9]{6}$/.test(pincode)) {
-                alert("Enter a valid 6-digit PIN code.");
-                return;
-            }
+            <div>
+                <label>Line 2</label>
+                <input
+                    name="line2"
+                    value="{{ (a.line2 if a else '') or '' }}"
+                >
+            </div>
 
-            alert("Store profile updated successfully! (Demo)");
-        });
-    </script>
+            <div>
+                <label>City</label>
+                <input
+                    name="city"
+                    value="{{ a.city if a else '' }}"
+                    required
+                >
+            </div>
 
-</body>
-</html>
+            <div>
+                <label>State</label>
+                <input
+                    name="state"
+                    value="{{ a.state if a else '' }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label>Postal code</label>
+                <input
+                    name="postal_code"
+                    maxlength="6"
+                    value="{{ a.postal_code if a else '' }}"
+                    required
+                >
+            </div>
+
+        </div>
+
+        <p>
+            <button class="btn">
+                Save {{ atype }} address
+            </button>
+        </p>
+
+    </form>
+
+{% endfor %}
+
+
+<!-- =====================================
+     VERIFICATION DOCUMENTS
+====================================== -->
+
+<div class="card">
+
+    <h3>Verification documents</h3>
+
+    <div class="tablewrap">
+
+        <table>
+
+            <tr>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Uploaded</th>
+                <th>Note</th>
+            </tr>
+
+            {% for d in documents %}
+
+                <tr>
+
+                    <td>
+                        {{ d.doc_type|replace('_',' ') }}
+                    </td>
+
+                    <td>
+                        <span class="badge {{ d.status }}">
+                            {{ d.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ d.uploaded_at.strftime('%d %b %Y') }}
+                    </td>
+
+                    <td>
+                        {{ d.rejection_reason or '' }}
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="4" class="muted">
+                        No documents uploaded.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <!-- Upload Verification Document -->
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        class="inline"
+        style="margin-top:12px"
+    >
+
+        <input type="hidden" name="action" value="document">
+
+        <select name="doc_type">
+
+            {% for t in [
+                'gst_certificate',
+                'pan_card',
+                'bank_proof',
+                'business_license',
+                'id_proof'
+            ] %}
+
+                <option value="{{ t }}">
+                    {{ t|replace('_',' ')|capitalize }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <input
+            type="file"
+            name="document"
+            required
+        >
+
+        <button class="btn sm">
+            Upload
+        </button>
+
+    </form>
+
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,126 @@
+
+{% macro csrf() %}
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+    >
+
+{% endmacro %}
+
+
+{% macro pager(page, pages, endpoint, args) %}
+
+    {% if pages > 1 %}
+
+        <div class="pager">
+
+            {% if page > 1 %}
+
+                <a
+                    class="btn sec sm"
+                    href="{{ url_for(endpoint, **dict(args, page=page-1)) }}"
+                >
+                    &laquo; Prev
+                </a>
+
+            {% endif %}
+
+            <span class="muted">
+                Page {{ page }} of {{ pages }}
+            </span>
+
+            {% if page < pages %}
+
+                <a
+                    class="btn sec sm"
+                    href="{{ url_for(endpoint, **dict(args, page=page+1)) }}"
+                >
+                    Next &raquo;
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+{% endmacro %}
+
+
+{% macro card(p, wl) %}
+
+    <div class="card pc">
+
+        <!-- Product Image -->
+        <a href="{{ url_for('customer.product_details', pid=p.id) }}">
+
+            <img
+                src="{{ p.img|c_img }}"
+                alt="{{ p.name }}"
+            >
+
+        </a>
+
+        <!-- Product Name -->
+        <h3>
+
+            <a href="{{ url_for('customer.product_details', pid=p.id) }}">
+                {{ p.name }}
+            </a>
+
+        </h3>
+
+        <!-- Vendor Name -->
+        <div class="muted">
+            {{ p.vendor }}
+        </div>
+
+        <!-- Product Price -->
+        <div>
+
+            <span class="price">
+                {{ p.price|c_inr }}
+            </span>
+
+            <span class="mrp">
+                {{ p.mrp|c_inr }}
+            </span>
+
+            {% if p.mrp|c_discount(p.price) %}
+
+                <span class="off">
+                    {{ p.mrp|c_discount(p.price) }}% off
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Wishlist Button -->
+        <form
+            method="post"
+            action="{{ url_for('customer.wishlist_toggle') }}"
+            style="margin-top: 8px;"
+        >
+
+            {{ csrf() }}
+
+            <input
+                type="hidden"
+                name="product_id"
+                value="{{ p.id }}"
+            >
+
+            <button type="submit" class="btn sec sm">
+
+                {{ '♥ Remove' if p.id in wl else '♡ Wishlist' }}
+
+            </button>
+
+        </form>
+
+    </div>
+
+{% endmacro %}

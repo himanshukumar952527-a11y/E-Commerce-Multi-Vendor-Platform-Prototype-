@@ -1,124 +1,190 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Become a Seller | MarketHub</title>
+{% extends "vendor/_layout.html" %}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
-</head>
+{% block title %}
+    Vendor Registration
+{% endblock %}
 
-<body class="auth-page">
+{% block content %}
 
-    <header class="auth-navbar">
-        <a href="/" class="logo">Market<span>Hub</span></a>
-        <a href="/" class="back-home">← Back to Home</a>
-    </header>
+<h1>Become a MarketHub Vendor</h1>
 
-    <main class="auth-container">
-        <section class="auth-card">
+<form method="post" class="card">
 
-            <div class="auth-heading">
-                <div class="auth-icon">🏪</div>
-                <h1>Become a Seller</h1>
-                <p>Start your business journey with MarketHub.</p>
+    <!-- Account Details -->
+
+    {% if not logged_in %}
+
+        <h3>Account</h3>
+
+        <div class="row">
+
+            <div>
+                <label>Full name</label>
+                <input name="full_name"
+                       value="{{ f.get('full_name','') }}"
+                       required>
             </div>
 
-            <form id="vendorRegisterForm">
+            <div>
+                <label>Email</label>
+                <input type="email"
+                       name="email"
+                       value="{{ f.get('email','') }}"
+                       required>
+            </div>
 
-                <h3>Business Information</h3>
+            <div>
+                <label>Phone</label>
+                <input name="phone"
+                       value="{{ f.get('phone','') }}">
+            </div>
 
-                <div class="form-group">
-                    <label for="business_name">Business Name</label>
-                    <input type="text" id="business_name" required
-                           placeholder="Enter your business name">
-                </div>
+            <div>
+                <label>Password (min 8)</label>
+                <input type="password"
+                       name="password"
+                       minlength="8"
+                       required>
+            </div>
 
-                <div class="form-group">
-                    <label for="business_type">Business Type</label>
-                    <select id="business_type" required>
-                        <option value="">Select business type</option>
-                        <option value="individual">Individual Seller</option>
-                        <option value="proprietorship">Proprietorship</option>
-                        <option value="partnership">Partnership</option>
-                        <option value="company">Private Limited Company</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="owner_name">Owner Full Name</label>
-                    <input type="text" id="owner_name" required
-                           placeholder="Enter owner's full name">
-                </div>
-
-                <div class="form-group">
-                    <label for="vendor_email">Business Email</label>
-                    <input type="email" id="vendor_email" required
-                           placeholder="Enter business email">
-                </div>
-
-                <div class="form-group">
-                    <label for="vendor_phone">Phone Number</label>
-                    <input type="tel" id="vendor_phone" maxlength="10"
-                           pattern="[0-9]{10}" required
-                           placeholder="10-digit mobile number">
-                </div>
-
-                <div class="form-group">
-                    <label for="gst_number">GST Number (Optional)</label>
-                    <input type="text" id="gst_number" maxlength="15"
-                           placeholder="Enter GSTIN if available">
-                </div>
-
-                <h3>Business Address</h3>
-
-                <div class="form-group">
-                    <label for="address">Full Address</label>
-                    <textarea id="address" rows="3" required
-                              placeholder="Enter complete business address"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="city">City</label>
-                    <input type="text" id="city" required
-                           placeholder="Enter city">
-                </div>
-
-                <div class="form-group">
-                    <label for="state">State</label>
-                    <input type="text" id="state" required
-                           placeholder="Enter state">
-                </div>
-
-                <div class="form-group">
-                    <label for="pincode">PIN Code</label>
-                    <input type="text" id="pincode" maxlength="6"
-                           pattern="[0-9]{6}" required
-                           placeholder="6-digit PIN code">
-                </div>
-
-                <button type="submit" class="auth-submit">
-                    Submit Seller Application
-                </button>
-
-            </form>
-
-            <p class="auth-switch">
-                Already have an account?
-                <a href="/login">Login</a>
-            </p>
-
-        </section>
-
-        <div class="auth-footer">
-            © 2026 MarketHub. All rights reserved.
         </div>
-    </main>
 
-    <script src="{{ url_for('static', filename='main.js') }}"></script>
+    {% endif %}
 
-</body>
-</html>
+    <!-- Business Details -->
+
+    <h3 style="margin-top:18px">Business</h3>
+
+    <div class="row">
+
+        <div>
+            <label>Business name</label>
+            <input name="business_name"
+                   value="{{ f.get('business_name','') }}"
+                   required>
+        </div>
+
+        <div>
+            <label>Legal name</label>
+            <input name="legal_name"
+                   value="{{ f.get('legal_name','') }}"
+                   required>
+        </div>
+
+        <div>
+            <label>GST number (15)</label>
+            <input name="gst_number"
+                   maxlength="15"
+                   value="{{ f.get('gst_number','') }}">
+        </div>
+
+        <div>
+            <label>PAN (10)</label>
+            <input name="pan_number"
+                   maxlength="10"
+                   value="{{ f.get('pan_number','') }}">
+        </div>
+
+        <div>
+            <label>Support email</label>
+            <input type="email"
+                   name="support_email"
+                   value="{{ f.get('support_email','') }}"
+                   required>
+        </div>
+
+        <div>
+            <label>Support phone</label>
+            <input name="support_phone"
+                   value="{{ f.get('support_phone','') }}"
+                   required>
+        </div>
+
+    </div>
+
+    <!-- Bank Details -->
+
+    <h3 style="margin-top:18px">Bank details</h3>
+
+    <div class="row">
+
+        <div>
+            <label>Account holder</label>
+            <input name="bank_account_holder" required>
+        </div>
+
+        <div>
+            <label>Account number</label>
+            <input name="bank_account_number"
+                   inputmode="numeric"
+                   required>
+        </div>
+
+        <div>
+            <label>IFSC (11)</label>
+            <input name="bank_ifsc"
+                   maxlength="11"
+                   value="{{ f.get('bank_ifsc','') }}"
+                   required>
+        </div>
+
+    </div>
+
+    <!-- Address -->
+
+    <h3 style="margin-top:18px">
+        Registered &amp; pickup address
+    </h3>
+
+    <div class="row">
+
+        <div>
+            <label>Address line 1</label>
+            <input name="line1"
+                   value="{{ f.get('line1','') }}"
+                   required>
+        </div>
+
+        <div>
+            <label>Address line 2</label>
+            <input name="line2"
+                   value="{{ f.get('line2','') }}">
+        </div>
+
+        <div>
+            <label>City</label>
+            <input name="city"
+                   value="{{ f.get('city','') }}"
+                   required>
+        </div>
+
+        <div>
+            <label>State</label>
+            <input name="state"
+                   value="{{ f.get('state','') }}"
+                   required>
+        </div>
+
+        <div>
+            <label>Postal code</label>
+            <input name="postal_code"
+                   maxlength="6"
+                   value="{{ f.get('postal_code','') }}"
+                   required>
+        </div>
+
+    </div>
+
+    <p>
+        <button class="btn">Submit registration</button>
+    </p>
+
+    <p class="muted">
+        Already registered?
+        <a href="{{ url_for('vendor.login') }}">Login here</a>
+    </p>
+
+</form>
+
+{% endblock %}

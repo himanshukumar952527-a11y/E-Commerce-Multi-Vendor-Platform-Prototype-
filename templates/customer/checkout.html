@@ -1,372 +1,190 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout | MarketHub</title>
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% block title %}
+    Checkout
+{% endblock %}
 
-    <style>
-        .checkout-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+{% block content %}
 
-        .checkout-layout {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 25px;
-            margin-top: 25px;
-        }
+    <h1>Checkout</h1>
 
-        .checkout-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
-            margin-bottom: 25px;
-        }
+    <form method="post" class="row">
 
-        .checkout-card h2 {
-            color: #102a43;
-            margin-bottom: 22px;
-        }
+        {{ csrf() }}
 
-        .checkout-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
+        <!-- Main Checkout Section -->
+        <div class="main">
 
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+            <!-- 1. Delivery Address -->
+            <div class="card">
 
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
+                <h3>1. Delivery address</h3>
 
-        .form-group label {
-            font-weight: 600;
-            color: #334155;
-        }
+                {% for a in addrs %}
 
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font-size: 14px;
-        }
+                    <label style="display: block; margin: 8px 0;">
 
-        .form-group textarea {
-            resize: vertical;
-            min-height: 85px;
-        }
+                        <input
+                            type="radio"
+                            name="address_id"
+                            value="{{ a.id }}"
+                            {{ 'checked' if a.is_default or loop.first }}
+                            required
+                        >
 
-        .payment-option {
-            display: block;
-            padding: 16px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            cursor: pointer;
-        }
+                        <b>{{ a.recipient_name }}</b>
+                        —
+                        {{ a.line1 }},
+                        {{ a.city }},
+                        {{ a.state }}
+                        {{ a.postal_code }}
+                        ·
+                        {{ a.phone }}
 
-        .payment-option input {
-            margin-right: 10px;
-        }
-
-        .payment-option:hover {
-            border-color: #1769aa;
-            background: #f8fbff;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 15px 0;
-            color: #475569;
-        }
-
-        .summary-total {
-            border-top: 1px solid #ddd;
-            padding-top: 18px;
-            font-weight: 700;
-            font-size: 19px;
-            color: #102a43;
-        }
-
-        .place-order-btn {
-            width: 100%;
-            padding: 14px;
-            background: #1769aa;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 20px;
-        }
-
-        .place-order-btn:hover {
-            background: #102a43;
-        }
-
-        .success-message {
-            display: none;
-            text-align: center;
-            padding: 35px 20px;
-            background: #dcfce7;
-            color: #166534;
-            border-radius: 12px;
-            margin-top: 25px;
-        }
-
-        @media(max-width: 800px) {
-            .checkout-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media(max-width: 550px) {
-            .checkout-form {
-                grid-template-columns: 1fr;
-            }
-
-            .form-group.full {
-                grid-column: auto;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<main class="checkout-container">
-
-    <a href="/customer/cart">← Back to Cart</a>
-
-    <div class="welcome-section" style="margin-top:20px;">
-        <h1>Checkout</h1>
-        <p>Complete your delivery and payment details.</p>
-    </div>
-
-    <form id="checkoutForm">
-
-        <div class="checkout-layout">
-
-            <div>
-
-                <section class="checkout-card">
-
-                    <h2>📍 Delivery Address</h2>
-
-                    <div class="checkout-form">
-
-                        <div class="form-group">
-                            <label>Full Name</label>
-                            <input type="text" id="customerName" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Phone Number</label>
-                            <input type="tel" id="customerPhone"
-                                   maxlength="10" required>
-                        </div>
-
-                        <div class="form-group full">
-                            <label>Email Address</label>
-                            <input type="email" id="customerEmail" required>
-                        </div>
-
-                        <div class="form-group full">
-                            <label>House / Street Address</label>
-                            <textarea id="customerAddress" required></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>City</label>
-                            <input type="text" id="customerCity" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>State</label>
-                            <input type="text" id="customerState" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>PIN Code</label>
-                            <input type="text" id="customerPincode"
-                                   maxlength="6" required>
-                        </div>
-
-                    </div>
-
-                </section>
-
-                <section class="checkout-card">
-
-                    <h2>💳 Payment Method</h2>
-
-                    <label class="payment-option">
-                        <input type="radio" name="paymentMethod"
-                               value="COD" required>
-                        Cash on Delivery (COD)
                     </label>
 
-                    <label class="payment-option">
-                        <input type="radio" name="paymentMethod"
-                               value="UPI">
-                        UPI (Demo Payment)
-                    </label>
+                {% else %}
 
-                    <label class="payment-option">
-                        <input type="radio" name="paymentMethod"
-                               value="Card">
-                        Credit / Debit Card (Demo Payment)
-                    </label>
+                    <p>
+                        No address saved.
+                        <a href="{{ url_for('customer.addresses') }}">
+                            Add one
+                        </a>
+                        first.
+                    </p>
 
-                </section>
+                {% endfor %}
 
             </div>
 
-            <aside>
+            <!-- 2. Payment Method -->
+            <div class="card">
 
-                <section class="checkout-card">
+                <h3>2. Payment (demo)</h3>
 
-                    <h2>Order Summary</h2>
+                {% for m in ['card', 'upi', 'netbanking', 'wallet'] %}
 
-                    <div class="summary-row">
-                        <span>Total Items</span>
-                        <span id="checkoutItems">2</span>
-                    </div>
+                    <label style="margin-right: 16px;">
 
-                    <div class="summary-row">
-                        <span>Subtotal</span>
-                        <span id="checkoutSubtotal">₹2,798</span>
-                    </div>
+                        <input
+                            type="radio"
+                            name="method"
+                            value="{{ m }}"
+                            {{ 'checked' if loop.first }}
+                        >
 
-                    <div class="summary-row">
-                        <span>Delivery Charges</span>
-                        <span id="checkoutDelivery">₹50</span>
-                    </div>
+                        {{ m|c_status }}
 
-                    <div class="summary-row summary-total">
-                        <span>Total Amount</span>
-                        <span id="checkoutTotal">₹2,848</span>
-                    </div>
+                    </label>
 
-                    <button type="submit" class="place-order-btn">
-                        Place Order
-                    </button>
+                {% endfor %}
 
-                </section>
+                <p class="muted">
+                    Simulated payment — no real money is charged.
+                </p>
 
-                <div class="success-message" id="successMessage">
-                    <h2>✓ Order Placed!</h2>
-                    <p>Your demo order has been placed successfully.</p>
-                    <p id="generatedOrderId"></p>
-                    <a href="/customer/orders">View My Orders</a>
-                </div>
+            </div>
 
-            </aside>
+            <!-- 3. Order Items -->
+            <div class="card">
+
+                <h3>3. Items</h3>
+
+                {% for l in lines %}
+
+                    <p>
+
+                        {{ l.name }} × {{ l.quantity }}
+
+                        <span class="muted">
+                            ({{ l.business_name }})
+                        </span>
+
+                        <b style="float: right;">
+                            {{ l.sub|c_inr }}
+                        </b>
+
+                        {% if not l.ok %}
+
+                            <br>
+
+                            <span style="color: #dc2626;">
+                                Unavailable — update your cart
+                            </span>
+
+                        {% endif %}
+
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="side">
+
+            <div class="card">
+
+                <h3>Order summary</h3>
+
+                <p>
+                    Items
+                    <b style="float: right;">
+                        {{ sub|c_inr }}
+                    </b>
+                </p>
+
+                <p>
+                    Tax
+                    <b style="float: right;">
+                        {{ tax|c_inr }}
+                    </b>
+                </p>
+
+                <p>
+                    Shipping
+                    <b style="float: right;">
+                        {{ 'Free' if not ship else ship|c_inr }}
+                    </b>
+                </p>
+
+                <hr>
+
+                <h3>
+                    Payable
+
+                    <span style="float: right;">
+                        {{ total|c_inr }}
+                    </span>
+                </h3>
+
+                <button
+                    type="submit"
+                    class="btn"
+                    style="width: 100%;"
+                    {{ 'disabled' if bad or not addrs }}
+                >
+                    Place order
+                </button>
+
+                {% if bad %}
+
+                    <p class="muted">
+                        <a href="{{ url_for('customer.cart') }}">
+                            Fix cart issues
+                        </a>
+                    </p>
+
+                {% endif %}
+
+            </div>
 
         </div>
 
     </form>
 
-</main>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const form = document.getElementById("checkoutForm");
-
-    // Demo order summary
-    // Later this will come from the actual shopping cart.
-    const demoItems = [
-        { name: "Casual Sports Shoes", price: 1299, quantity: 1 },
-        { name: "Wireless Headphones", price: 1499, quantity: 1 }
-    ];
-
-    const subtotal = demoItems.reduce(
-        (total, item) => total + item.price * item.quantity, 0
-    );
-
-    const totalItems = demoItems.reduce(
-        (total, item) => total + item.quantity, 0
-    );
-
-    const delivery = 50;
-    const grandTotal = subtotal + delivery;
-
-    document.getElementById("checkoutItems").textContent = totalItems;
-    document.getElementById("checkoutSubtotal").textContent =
-        "₹" + subtotal.toLocaleString("en-IN");
-    document.getElementById("checkoutDelivery").textContent =
-        "₹" + delivery.toLocaleString("en-IN");
-    document.getElementById("checkoutTotal").textContent =
-        "₹" + grandTotal.toLocaleString("en-IN");
-
-    form.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-        const phone = document.getElementById("customerPhone").value;
-        const pincode = document.getElementById("customerPincode").value;
-        const paymentMethod =
-            document.querySelector('input[name="paymentMethod"]:checked');
-
-        if (!/^[0-9]{10}$/.test(phone)) {
-            alert("Please enter a valid 10-digit phone number.");
-            return;
-        }
-
-        if (!/^[0-9]{6}$/.test(pincode)) {
-            alert("Please enter a valid 6-digit PIN code.");
-            return;
-        }
-
-        if (!paymentMethod) {
-            alert("Please select a payment method.");
-            return;
-        }
-
-        if (paymentMethod.value !== "COD") {
-            const confirmPayment = confirm(
-                "This is a demo payment. Simulate successful payment?"
-            );
-
-            if (!confirmPayment) return;
-        }
-
-        const orderId = "MH" + Date.now().toString().slice(-8);
-
-        document.getElementById("generatedOrderId").textContent =
-            "Order ID: " + orderId;
-
-        document.getElementById("successMessage").style.display = "block";
-
-        form.querySelector(".place-order-btn").disabled = true;
-        form.querySelector(".place-order-btn").textContent = "Order Placed";
-
-        document.getElementById("successMessage").scrollIntoView({
-            behavior: "smooth"
-        });
-
-    });
-
-});
-</script>
-
-</body>
-</html>
+{% endblock %}

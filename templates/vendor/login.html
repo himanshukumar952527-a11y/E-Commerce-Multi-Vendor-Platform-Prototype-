@@ -1,0 +1,266 @@
+
+{% extends 'vendor/_layout.html' %}
+
+{% block title %}Vendor Login | MarketHub{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <div class="login-header">
+            <div class="login-icon">🔐</div>
+            <h1>Vendor Login</h1>
+            <p>
+                {% if otp_sent %}
+                    Enter the OTP sent to your registered email or phone.
+                {% else %}
+                    Login to your MarketHub vendor account.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if not otp_sent %}
+            <!-- Email / Phone Form -->
+            <form method="POST" action="{{ url_for('vendor.login') }}">
+
+                <div class="form-group">
+                    <label for="identifier">Email Address or Phone Number</label>
+                    <input
+                        type="text"
+                        id="identifier"
+                        name="identifier"
+                        placeholder="Enter your email or phone number"
+                        value="{{ identifier|default('') }}"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Send OTP →
+                </button>
+            </form>
+
+        {% else %}
+            <!-- OTP Verification Popup -->
+            <div class="otp-overlay">
+                <div class="otp-modal">
+
+                    <div class="otp-icon">✉️</div>
+
+                    <h2>Verify Your Identity</h2>
+
+                    <p class="otp-description">
+                        We've generated a 4-digit OTP for
+                        <strong>{{ identifier }}</strong>.
+                        Enter it below to continue.
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('vendor.login_verify') }}">
+
+                        <div class="form-group">
+                            <label for="otp">Enter OTP</label>
+
+                            <input
+                                type="text"
+                                id="otp"
+                                name="otp"
+                                placeholder="••••"
+                                maxlength="4"
+                                minlength="4"
+                                pattern="[0-9]{4}"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                required
+                                autofocus
+                                class="otp-input"
+                            >
+                        </div>
+
+                        <button type="submit" class="login-btn">
+                            Verify & Login →
+                        </button>
+                    </form>
+
+                    <div class="otp-footer">
+                        <a href="{{ url_for('vendor.login') }}">
+                            ← Change Email / Phone
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="login-footer">
+            <p>
+                Don't have a vendor account?
+                <a href="{{ url_for('vendor.register') }}">
+                    Register Now
+                </a>
+            </p>
+
+            <a href="{{ url_for('vendor.dashboard') }}" class="back-link">
+                Back to Vendor Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.login-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 16px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.login-icon,
+.otp-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.login-header h1,
+.otp-modal h2 {
+    margin: 0 0 8px;
+    color: #111827;
+}
+
+.login-header p,
+.otp-description {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #374151;
+}
+
+.form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.login-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 16px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.login-btn:hover {
+    background: #1d4ed8;
+}
+
+.otp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(17, 24, 39, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.otp-modal {
+    width: 100%;
+    max-width: 390px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.otp-input {
+    text-align: center;
+    font-size: 25px !important;
+    font-weight: 700;
+    letter-spacing: 12px;
+}
+
+.otp-footer {
+    margin-top: 20px;
+}
+
+.otp-footer a,
+.login-footer a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.login-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+}
+
+.login-footer p {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 24px 18px;
+    }
+
+    .otp-modal {
+        padding: 25px 18px;
+    }
+}
+</style>
+{% endblock %}

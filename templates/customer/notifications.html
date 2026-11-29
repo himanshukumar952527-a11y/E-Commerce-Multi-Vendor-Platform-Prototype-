@@ -1,0 +1,87 @@
+
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
+
+{% block title %}
+    Notifications
+{% endblock %}
+
+{% block content %}
+
+    <h1>Notifications</h1>
+
+    <!-- Mark All Notifications as Read -->
+    <form
+        method="post"
+        action="{{ url_for('customer.notifications_read') }}"
+    >
+
+        {{ csrf() }}
+
+        <button type="submit" class="btn sec sm">
+            Mark all as read
+        </button>
+
+    </form>
+
+    <br>
+
+    <!-- Notifications List -->
+    {% for n in items %}
+
+        <div class="card {{ 'unread' if not n.is_read }}">
+
+            <b>{{ n.title }}</b>
+
+            <span class="muted">
+                {{ n.created_at|c_dt }}
+            </span>
+
+            <p>
+
+                {{ n.body }}
+
+                {% if n.entity_type == 'order' and n.entity_id %}
+
+                    <a href="{{ url_for('customer.order_details', oid=n.entity_id) }}">
+                        View order
+                    </a>
+
+                {% endif %}
+
+            </p>
+
+            {% if not n.is_read %}
+
+                <form
+                    method="post"
+                    action="{{ url_for('customer.notifications_read') }}"
+                >
+
+                    {{ csrf() }}
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="{{ n.id }}"
+                    >
+
+                    <button type="submit" class="btn sec sm">
+                        Mark read
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card empty">
+            No notifications.
+        </div>
+
+    {% endfor %}
+
+{% endblock %}

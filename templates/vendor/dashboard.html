@@ -1,120 +1,229 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vendor Dashboard | MarketHub</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 
-    
-</head>
+{% extends "vendor/_layout.html" %}
 
-<body>
+{% block title %}
+    Dashboard
+{% endblock %}
 
-    <header class="navbar">
-        <a href="/" class="logo">Market<span>Hub</span></a>
-        <a href="/" class="back-home">Visit Marketplace</a>
-    </header>
+{% block content %}
 
-    <main class="vendor-dashboard">
+<!-- =====================================
+     DASHBOARD HEADER
+====================================== -->
 
-        <section class="vendor-welcome">
-            <h1>Welcome to Your Seller Dashboard! 👋</h1>
-            <p>Manage your store, products, orders and business performance.</p>
-            <p style="margin-top:12px;">Store Status: <strong>Demo Mode</strong></p>
-        </section>
+<h1>Dashboard</h1>
 
-        <section class="vendor-stats">
 
-            <div class="stat-card">
-                <div class="emoji">📦</div>
-                <h2>0</h2>
-                <p>Total Products</p>
-            </div>
+<!-- =====================================
+     DASHBOARD STATISTICS
+====================================== -->
 
-            <div class="stat-card">
-                <div class="emoji">🛍️</div>
-                <h2>0</h2>
-                <p>Total Orders</p>
-            </div>
+<div class="grid">
 
-            <div class="stat-card">
-                <div class="emoji">📊</div>
-                <h2>0</h2>
-                <p>Products in Stock</p>
-            </div>
+    <!-- Total Products -->
 
-            <div class="stat-card">
-                <div class="emoji">💰</div>
-                <h2>₹0</h2>
-                <p>Total Earnings</p>
-            </div>
+    <div class="stat">
+        <span class="muted">Products</span>
 
-        </section>
+        <b>{{ stats.total_products }}</b>
 
-        <h2 style="margin-bottom:20px;">Manage Your Business</h2>
+        <span class="muted">
+            {{ stats.active_products }} active
+        </span>
+    </div>
 
-        <section class="vendor-actions">
 
-            <a href="#" class="action-card">
-                <div class="emoji">➕</div>
-                <h3>Add Products</h3>
-                <p>Add new products to your store.</p>
-            </a>
+    <!-- New Orders -->
 
-            <a href="#" class="action-card">
-                <div class="emoji">📝</div>
-                <h3>Manage Products</h3>
-                <p>Update product details and prices.</p>
-            </a>
+    <div class="stat">
+        <span class="muted">New orders</span>
 
-            <a href="#" class="action-card">
-                <div class="emoji">📋</div>
-                <h3>Manage Orders</h3>
-                <p>View and process customer orders.</p>
-            </a>
+        <b>{{ stats.new_orders }}</b>
 
-            <a href="#" class="action-card">
-                <div class="emoji">🏷️</div>
-                <h3>Inventory</h3>
-                <p>Monitor your product stock.</p>
-            </a>
+        <span class="muted">
+            awaiting packing
+        </span>
+    </div>
 
-            <a href="#" class="action-card">
-                <div class="emoji">💳</div>
-                <h3>Sales & Earnings</h3>
-                <p>Track your sales and earnings.</p>
-            </a>
 
-            <a href="#" class="action-card">
-                <div class="emoji">🏪</div>
-                <h3>Store Profile</h3>
-                <p>Manage your business information.</p>
-            </a>
-            <a href="/vendor/store-profile" class="action-card"></a>
-            <!-- payouts wala  -->
-             <a href="/vendor/payouts" class="action-card">
-                <span class="emoji">💳</span>
-                <h3>Payouts & Withdrawals</h3>
-                <p>Request withdrawals and track payment history.</p>
-            </a>
+    <!-- Total Orders -->
 
-        </section>
+    <div class="stat">
+        <span class="muted">Total orders</span>
 
-        <section class="vendor-section">
-            <h2>Recent Orders</h2>
+        <b>{{ stats.total_orders }}</b>
+    </div>
 
-            <div class="vendor-empty">
-                <div class="emoji">📦</div>
-                <h3>No orders received yet!</h3>
-                <p>Your customer orders will appear here.</p>
-            </div>
-        </section>
 
-    </main>
+    <!-- Revenue -->
 
-</body>
-</html>
+    <div class="stat">
+        <span class="muted">Revenue</span>
+
+        <b>{{ stats.revenue|inr }}</b>
+    </div>
+
+
+    <!-- Pending Earnings -->
+
+    <div class="stat">
+        <span class="muted">Pending earnings</span>
+
+        <b>
+            {{ (earnings.get('pending',0) + earnings.get('payable',0))|inr }}
+        </b>
+    </div>
+
+
+    <!-- Paid Out -->
+
+    <div class="stat">
+        <span class="muted">Paid out</span>
+
+        <b>
+            {{ earnings.get('paid',0)|inr }}
+        </b>
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     RECENT ORDERS
+====================================== -->
+
+<div class="card">
+
+    <h3>
+        Recent orders
+
+        <a
+            class="muted"
+            href="{{ url_for('vendor.orders') }}"
+        >
+            view all
+        </a>
+    </h3>
+
+    <div class="tablewrap">
+
+        <table>
+
+            <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+
+            {% for o in recent %}
+
+                <tr>
+
+                    <td>
+                        {{ o.sub_order_number }}
+                    </td>
+
+                    <td>
+                        {{ o.ship_name }}
+                    </td>
+
+                    <td>
+                        {{ o.total_amount|inr }}
+                    </td>
+
+                    <td>
+                        <span class="badge {{ o.status }}">
+                            {{ o.status|replace('_',' ') }}
+                        </span>
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="4" class="muted">
+                        No orders yet.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     LOW STOCK PRODUCTS
+====================================== -->
+
+<div class="card">
+
+    <h3>
+        Low stock
+
+        <a
+            class="muted"
+            href="{{ url_for('vendor.inventory', low=1) }}"
+        >
+            manage
+        </a>
+    </h3>
+
+    <div class="tablewrap">
+
+        <table>
+
+            <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Available</th>
+                <th>Threshold</th>
+            </tr>
+
+            {% for l in low_stock %}
+
+                <tr>
+
+                    <td>
+                        {{ l.name }}
+                    </td>
+
+                    <td>
+                        {{ l.sku }}
+                    </td>
+
+                    <td>
+                        {{ l.available }}
+                    </td>
+
+                    <td>
+                        {{ l.low_stock_threshold }}
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="4" class="muted">
+                        All stocked up.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

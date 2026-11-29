@@ -1,345 +1,166 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopping Cart | MarketHub</title>
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% block title %}
+    Cart
+{% endblock %}
 
-    <style>
-        .cart-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+{% block content %}
 
-        .cart-layout {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 25px;
-            margin-top: 25px;
-        }
+    <h1>Shopping cart</h1>
 
-        .cart-items, .cart-summary {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
-        }
+    {% if lines %}
 
-        .cart-item {
-            display: grid;
-            grid-template-columns: 80px 1fr auto;
-            gap: 18px;
-            align-items: center;
-            padding: 20px 0;
-            border-bottom: 1px solid #eee;
-        }
+        <div class="card">
 
-        .product-image {
-            width: 80px;
-            height: 80px;
-            background: #f1f5f9;
-            border-radius: 8px;
-            display: grid;
-            place-items: center;
-            font-size: 32px;
-        }
+            <table>
 
-        .product-info h3 {
-            color: #102a43;
-            margin-bottom: 6px;
-        }
+                <tr>
+                    <th></th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
 
-        .product-info p {
-            color: #64748b;
-            font-size: 14px;
-        }
+                {% for l in lines %}
 
-        .item-price {
-            font-weight: 700;
-            margin-top: 8px;
-        }
+                    <tr>
 
-        .quantity-control {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 10px;
-        }
+                        <!-- Product Image -->
+                        <td>
+                            <img
+                                class="thumb"
+                                src="{{ l.img|c_img }}"
+                            >
+                        </td>
 
-        .quantity-control button {
-            width: 28px;
-            height: 28px;
-            border: 1px solid #cbd5e1;
-            background: white;
-            border-radius: 5px;
-            cursor: pointer;
-        }
+                        <!-- Product Details -->
+                        <td>
 
-        .remove-btn {
-            color: #dc2626;
-            background: none;
-            border: none;
-            cursor: pointer;
-            margin-top: 8px;
-        }
+                            <a href="{{ url_for('customer.product_details', pid=l.product_id) }}">
+                                {{ l.name }}
+                            </a>
 
-        .cart-summary h2 {
-            margin-bottom: 20px;
-            color: #102a43;
-        }
+                            <br>
 
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 15px 0;
-            color: #475569;
-        }
+                            <span class="muted">
+                                {{ l.business_name }}
+                            </span>
 
-        .summary-total {
-            border-top: 1px solid #ddd;
-            padding-top: 18px;
-            font-weight: 700;
-            font-size: 18px;
-            color: #102a43;
-        }
+                            {% if not l.ok %}
 
-        .checkout-btn {
-            display: block;
-            width: 100%;
-            padding: 14px;
-            margin-top: 20px;
-            background: #1769aa;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            text-align: center;
-            text-decoration: none;
-            font-weight: 600;
-            cursor: pointer;
-        }
+                                <br>
 
-        .checkout-btn:hover {
-            background: #102a43;
-        }
+                                <span class="off" style="color: #dc2626;">
+                                    Unavailable / only {{ l.avail }} left
+                                </span>
 
-        .empty-cart {
-            text-align: center;
-            padding: 50px 15px;
-            color: #64748b;
-            display: none;
-        }
+                            {% endif %}
 
-        @media(max-width: 800px) {
-            .cart-layout {
-                grid-template-columns: 1fr;
-            }
-        }
+                        </td>
 
-        @media(max-width: 500px) {
-            .cart-item {
-                grid-template-columns: 60px 1fr;
-            }
+                        <!-- Product Price -->
+                        <td>
+                            {{ l.selling_price|c_inr }}
+                        </td>
 
-            .product-image {
-                width: 60px;
-                height: 60px;
-            }
+                        <!-- Update Quantity -->
+                        <td>
 
-            .cart-item > div:last-child {
-                grid-column: 2;
-            }
-        }
-    </style>
-</head>
+                            <form
+                                method="post"
+                                action="{{ url_for('customer.cart_update') }}"
+                            >
 
-<body>
+                                {{ csrf() }}
 
-<main class="cart-container">
+                                <input
+                                    type="hidden"
+                                    name="variant_id"
+                                    value="{{ l.variant_id }}"
+                                >
 
-    <a href="/customer/dashboard">← Back to Dashboard</a>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value="{{ l.quantity }}"
+                                    min="1"
+                                    max="10"
+                                    style="width: 65px;"
+                                >
 
-    <div class="welcome-section" style="margin-top:20px;">
-        <h1>Shopping Cart</h1>
-        <p>Review your items before proceeding to checkout.</p>
-    </div>
+                                <button type="submit" class="btn sec sm">
+                                    Update
+                                </button>
 
-    <div class="cart-layout">
+                            </form>
 
-        <section class="cart-items">
+                        </td>
 
-            <h2>Your Items</h2>
+                        <!-- Subtotal -->
+                        <td>
+                            {{ l.sub|c_inr }}
+                        </td>
 
-            <div id="cartItems">
+                        <!-- Remove Item -->
+                        <td>
 
-                <div class="cart-item" data-price="1299">
+                            <form
+                                method="post"
+                                action="{{ url_for('customer.cart_remove') }}"
+                            >
 
-                    <div class="product-image">👟</div>
+                                {{ csrf() }}
 
-                    <div class="product-info">
-                        <h3>Casual Sports Shoes</h3>
-                        <p>Category: Fashion</p>
-                        <div class="item-price">₹1,299</div>
+                                <input
+                                    type="hidden"
+                                    name="variant_id"
+                                    value="{{ l.variant_id }}"
+                                >
 
-                        <div class="quantity-control">
-                            <button class="minus-btn">−</button>
-                            <span class="quantity">1</span>
-                            <button class="plus-btn">+</button>
-                        </div>
-                    </div>
+                                <button type="submit" class="btn red sm">
+                                    Remove
+                                </button>
 
-                    <div>
-                        <button class="remove-btn">Remove</button>
-                    </div>
+                            </form>
 
-                </div>
+                        </td>
 
-                <div class="cart-item" data-price="1499">
+                    </tr>
 
-                    <div class="product-image">🎧</div>
+                {% endfor %}
 
-                    <div class="product-info">
-                        <h3>Wireless Headphones</h3>
-                        <p>Category: Electronics</p>
-                        <div class="item-price">₹1,499</div>
+            </table>
 
-                        <div class="quantity-control">
-                            <button class="minus-btn">−</button>
-                            <span class="quantity">1</span>
-                            <button class="plus-btn">+</button>
-                        </div>
-                    </div>
+            <!-- Cart Total -->
+            <h3 style="text-align: right;">
+                Total: {{ total|c_inr }}
+            </h3>
 
-                    <div>
-                        <button class="remove-btn">Remove</button>
-                    </div>
+            <!-- Checkout Button -->
+            <div style="text-align: right;">
 
-                </div>
+                <a class="btn" href="{{ url_for('customer.checkout') }}">
+                    Proceed to checkout
+                </a>
 
             </div>
 
-            <div class="empty-cart" id="emptyCart">
-                <h2>🛒</h2>
-                <h3>Your cart is empty!</h3>
-                <p>Add some products to continue shopping.</p>
-                <a href="/" class="checkout-btn">Continue Shopping</a>
-            </div>
+        </div>
 
-        </section>
+    {% else %}
 
-        <aside class="cart-summary">
+        <div class="card empty">
+            Your cart is empty.
 
-            <h2>Order Summary</h2>
+            <a href="{{ url_for('customer.products') }}">
+                Browse products
+            </a>
+        </div>
 
-            <div class="summary-row">
-                <span>Total Items</span>
-                <span id="totalItems">2</span>
-            </div>
+    {% endif %}
 
-            <div class="summary-row">
-                <span>Subtotal</span>
-                <span id="subtotal">₹2,798</span>
-            </div>
-
-            <div class="summary-row">
-                <span>Delivery Charges</span>
-                <span id="delivery">₹50</span>
-            </div>
-
-            <div class="summary-row summary-total">
-                <span>Total Amount</span>
-                <span id="grandTotal">₹2,848</span>
-            </div>
-
-            <a href="/customer/checkout" class="checkout-btn"
-               id="checkoutButton">Proceed to Checkout</a>
-
-        </aside>
-
-    </div>
-
-</main>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const cartItems = document.getElementById("cartItems");
-    const emptyCart = document.getElementById("emptyCart");
-
-    function updateCart() {
-
-        const items = cartItems.querySelectorAll(".cart-item");
-
-        let subtotal = 0;
-        let totalItems = 0;
-
-        items.forEach(function (item) {
-            const price = Number(item.dataset.price);
-            const quantity = Number(
-                item.querySelector(".quantity").textContent
-            );
-
-            subtotal += price * quantity;
-            totalItems += quantity;
-        });
-
-        const delivery = totalItems > 0 ? 50 : 0;
-        const grandTotal = subtotal + delivery;
-
-        document.getElementById("totalItems").textContent = totalItems;
-        document.getElementById("subtotal").textContent =
-            "₹" + subtotal.toLocaleString("en-IN");
-        document.getElementById("delivery").textContent =
-            "₹" + delivery.toLocaleString("en-IN");
-        document.getElementById("grandTotal").textContent =
-            "₹" + grandTotal.toLocaleString("en-IN");
-
-        emptyCart.style.display = totalItems === 0 ? "block" : "none";
-        cartItems.style.display = totalItems === 0 ? "none" : "block";
-
-        document.getElementById("checkoutButton").style.pointerEvents =
-            totalItems === 0 ? "none" : "auto";
-
-        document.getElementById("checkoutButton").style.opacity =
-            totalItems === 0 ? "0.5" : "1";
-    }
-
-    cartItems.addEventListener("click", function (event) {
-
-        const item = event.target.closest(".cart-item");
-
-        if (!item) return;
-
-        const quantityElement = item.querySelector(".quantity");
-        let quantity = Number(quantityElement.textContent);
-
-        if (event.target.classList.contains("plus-btn")) {
-            quantity++;
-            quantityElement.textContent = quantity;
-        }
-
-        if (event.target.classList.contains("minus-btn")) {
-            if (quantity > 1) {
-                quantity--;
-                quantityElement.textContent = quantity;
-            }
-        }
-
-        if (event.target.classList.contains("remove-btn")) {
-            item.remove();
-        }
-
-        updateCart();
-    });
-
-    updateCart();
-
-});
-</script>
-
-</body>
-</html>
+{% endblock %}

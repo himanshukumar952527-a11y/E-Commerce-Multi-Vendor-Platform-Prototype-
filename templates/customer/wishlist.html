@@ -1,270 +1,94 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Wishlist | MarketHub</title>
+{% extends 'customer/_layout.html' %}
+{% from 'customer/_macros.html' import csrf %}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+{% block title %}
+    Wishlist
+{% endblock %}
 
-    <style>
-        .wishlist-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+{% block content %}
 
-        .wishlist-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 25px 0;
-        }
+    <h1>My wishlist</h1>
 
-        .wishlist-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-        }
+    {% if items %}
 
-        .wishlist-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid #eee;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-        }
+        <div class="grid">
 
-        .wishlist-image {
-            height: 180px;
-            display: grid;
-            place-items: center;
-            background: #f1f5f9;
-            font-size: 65px;
-        }
+            {% for p in items %}
 
-        .wishlist-details {
-            padding: 20px;
-        }
+                <div class="card pc">
 
-        .wishlist-details h3 {
-            color: #102a43;
-            margin-bottom: 8px;
-        }
+                    <a href="{{ url_for('customer.product_details', pid=p.id) }}">
+                        <img src="{{ p.img|c_img }}" alt="{{ p.name }}">
+                    </a>
 
-        .wishlist-category {
-            color: #64748b;
-            font-size: 13px;
-        }
+                    <h3>{{ p.name }}</h3>
 
-        .wishlist-price {
-            color: #1769aa;
-            font-size: 20px;
-            font-weight: 700;
-            margin: 15px 0;
-        }
+                    <div class="muted">
+                        {{ p.vendor }}
+                    </div>
 
-        .wishlist-actions {
-            display: flex;
-            gap: 10px;
-        }
+                    {% if p.price %}
+                        <div class="price">
+                            {{ p.price|c_inr }}
+                        </div>
+                    {% else %}
+                        <div class="muted">
+                            Out of stock
+                        </div>
+                    {% endif %}
 
-        .wishlist-actions button {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
+                    <form
+                        class="inline"
+                        method="post"
+                        action="{{ url_for('customer.wishlist_move') }}"
+                    >
+                        {{ csrf() }}
 
-        .add-cart-btn {
-            background: #1769aa;
-            color: white;
-        }
+                        <input
+                            type="hidden"
+                            name="product_id"
+                            value="{{ p.id }}"
+                        >
 
-        .remove-wishlist-btn {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
+                        <button
+                            class="btn sm"
+                            {{ 'disabled' if not p.price }}
+                        >
+                            Move to cart
+                        </button>
+                    </form>
 
-        .wishlist-empty {
-            display: none;
-            text-align: center;
-            padding: 60px 20px;
-            background: white;
-            border-radius: 12px;
-            color: #64748b;
-        }
+                    <form
+                        class="inline"
+                        method="post"
+                        action="{{ url_for('customer.wishlist_toggle') }}"
+                    >
+                        {{ csrf() }}
 
-        .wishlist-empty .emoji {
-            font-size: 55px;
-            margin-bottom: 15px;
-        }
+                        <input
+                            type="hidden"
+                            name="product_id"
+                            value="{{ p.id }}"
+                        >
 
-        .continue-btn {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 22px;
-            background: #1769aa;
-            color: white;
-            text-decoration: none;
-            border-radius: 7px;
-        }
+                        <button class="btn sec sm">
+                            Remove
+                        </button>
+                    </form>
 
-        @media(max-width: 850px) {
-            .wishlist-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media(max-width: 550px) {
-            .wishlist-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .wishlist-header {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 10px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<main class="wishlist-container">
-
-    <a href="/customer/dashboard">← Back to Dashboard</a>
-
-    <div class="welcome-section" style="margin-top:20px;">
-        <h1>My Wishlist ❤️</h1>
-        <p>Your favourite products, saved in one place.</p>
-    </div>
-
-    <div class="wishlist-header">
-        <h2>Saved Products (<span id="wishlistCount">3</span>)</h2>
-    </div>
-
-    <section class="wishlist-grid" id="wishlistGrid">
-
-        <div class="wishlist-card" data-name="Casual Sports Shoes">
-            <div class="wishlist-image">👟</div>
-
-            <div class="wishlist-details">
-                <h3>Casual Sports Shoes</h3>
-                <p class="wishlist-category">Fashion</p>
-                <div class="wishlist-price">₹1,299</div>
-
-                <div class="wishlist-actions">
-                    <button class="add-cart-btn">Add to Cart</button>
-                    <button class="remove-wishlist-btn">Remove</button>
                 </div>
-            </div>
+
+            {% endfor %}
+
         </div>
 
-        <div class="wishlist-card" data-name="Wireless Headphones">
-            <div class="wishlist-image">🎧</div>
+    {% else %}
 
-            <div class="wishlist-details">
-                <h3>Wireless Headphones</h3>
-                <p class="wishlist-category">Electronics</p>
-                <div class="wishlist-price">₹1,499</div>
-
-                <div class="wishlist-actions">
-                    <button class="add-cart-btn">Add to Cart</button>
-                    <button class="remove-wishlist-btn">Remove</button>
-                </div>
-            </div>
+        <div class="card empty">
+            Your wishlist is empty.
         </div>
 
-        <div class="wishlist-card" data-name="Premium Backpack">
-            <div class="wishlist-image">🎒</div>
+    {% endif %}
 
-            <div class="wishlist-details">
-                <h3>Premium Backpack</h3>
-                <p class="wishlist-category">Accessories</p>
-                <div class="wishlist-price">₹899</div>
-
-                <div class="wishlist-actions">
-                    <button class="add-cart-btn">Add to Cart</button>
-                    <button class="remove-wishlist-btn">Remove</button>
-                </div>
-            </div>
-        </div>
-
-    </section>
-
-    <div class="wishlist-empty" id="wishlistEmpty">
-        <div class="emoji">💔</div>
-        <h2>Your Wishlist is Empty!</h2>
-        <p>You haven't saved any products yet.</p>
-        <a href="/" class="continue-btn">Explore Products</a>
-    </div>
-
-</main>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const wishlistGrid = document.getElementById("wishlistGrid");
-    const emptyMessage = document.getElementById("wishlistEmpty");
-    const wishlistCount = document.getElementById("wishlistCount");
-
-    function updateWishlist() {
-
-        const cards = wishlistGrid.querySelectorAll(".wishlist-card");
-
-        wishlistCount.textContent = cards.length;
-
-        if (cards.length === 0) {
-            wishlistGrid.style.display = "none";
-            emptyMessage.style.display = "block";
-        } else {
-            wishlistGrid.style.display = "grid";
-            emptyMessage.style.display = "none";
-        }
-    }
-
-    wishlistGrid.addEventListener("click", function (event) {
-
-        const card = event.target.closest(".wishlist-card");
-
-        if (!card) return;
-
-        const productName = card.dataset.name;
-
-        if (event.target.classList.contains("remove-wishlist-btn")) {
-
-            card.remove();
-            updateWishlist();
-
-            alert(productName + " removed from wishlist.");
-        }
-
-        if (event.target.classList.contains("add-cart-btn")) {
-
-            const button = event.target;
-
-            button.textContent = "Added!";
-            button.disabled = true;
-
-            alert(productName + " added to cart! (Demo)");
-
-            setTimeout(function () {
-                button.textContent = "Add to Cart";
-                button.disabled = false;
-            }, 1200);
-        }
-    });
-
-    updateWishlist();
-
-});
-</script>
-
-</body>
-</html>
+{% endblock %}

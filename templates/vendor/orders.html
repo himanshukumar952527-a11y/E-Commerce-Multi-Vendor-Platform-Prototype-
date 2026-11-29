@@ -1,0 +1,283 @@
+
+{% extends "vendor/_layout.html" %}
+
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+
+<!-- =====================================
+     PAGE HEADER
+====================================== -->
+
+<h1>Orders</h1>
+
+
+<!-- =====================================
+     ORDER STATUS FILTER
+====================================== -->
+
+<form class="filters" method="get">
+
+    <select name="status" onchange="this.form.submit()">
+
+        <option value="">
+            All statuses
+        </option>
+
+        {% for s in [
+            'confirmed',
+            'packed',
+            'shipped',
+            'out_for_delivery',
+            'delivered',
+            'cancelled',
+            'return_requested',
+            'returned',
+            'refunded'
+        ] %}
+
+            <option
+                value="{{ s }}"
+                {{ 'selected' if status == s }}
+            >
+                {{ s|replace('_',' ')|capitalize }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+</form>
+
+
+<!-- =====================================
+     ORDERS LIST
+====================================== -->
+
+{% for s in subs %}
+
+    <div class="card">
+
+        <!-- Order Header -->
+
+        <div
+            class="inline"
+            style="justify-content:space-between;width:100%"
+        >
+
+            <div>
+
+                <b>{{ s.sub_order_number }}</b>
+
+                <span class="muted">
+                    · {{ s.order_number }}
+                    · {{ s.placed_at.strftime('%d %b %Y') }}
+                </span>
+
+            </div>
+
+            <span class="badge {{ s.status }}">
+                {{ s.status|replace('_',' ') }}
+            </span>
+
+        </div>
+
+
+        <!-- Shipping Information -->
+
+        <p class="muted" style="margin:6px 0">
+
+            Ship to:
+
+            {{ s.ship_name }},
+            {{ s.ship_phone }} —
+            {{ s.ship_line1 }}
+
+            {% if s.ship_line2 %}
+                , {{ s.ship_line2 }}
+            {% endif %}
+
+            , {{ s.ship_city }},
+            {{ s.ship_state }}
+            {{ s.ship_postal_code }}
+
+        </p>
+
+
+        <!-- Order Items Table -->
+
+        <div class="tablewrap">
+
+            <table>
+
+                <tr>
+                    <th>Item</th>
+                    <th>SKU</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+
+
+                {% for i in items.get(s.id, []) %}
+
+                    <tr>
+
+                        <td>
+                            {{ i.product_name }}
+                        </td>
+
+                        <td>
+                            {{ i.sku }}
+                        </td>
+
+                        <td>
+                            {{ i.quantity }}
+                        </td>
+
+                        <td>
+                            {{ i.unit_price|inr }}
+                        </td>
+
+                        <td>
+                            {{ i.line_total|inr }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+
+                <!-- Order Total -->
+
+                <tr>
+
+                    <td colspan="4" align="right">
+                        <b>Order total</b>
+                    </td>
+
+                    <td>
+                        <b>{{ s.total_amount|inr }}</b>
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- Order Status Actions -->
+
+        {% if flow.get(s.status) %}
+
+            <div class="inline" style="margin-top:10px">
+
+                {% for nxt in flow[s.status] %}
+
+                    <form
+                        class="inline"
+                        method="post"
+                        action="{{ url_for('vendor.order_status', sub_order_id=s.id) }}"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="new_status"
+                            value="{{ nxt }}"
+                        >
+
+
+                        <!-- Shipping Details -->
+
+                        {% if nxt == 'shipped' %}
+
+                            <input
+                                name="carrier"
+                                placeholder="Carrier"
+                                required
+                            >
+
+                            <input
+                                name="tracking_number"
+                                placeholder="Tracking no."
+                                required
+                            >
+
+                        {% endif %}
+
+
+                        <!-- Cancellation Reason -->
+
+                        {% if nxt == 'cancelled' %}
+
+                            <input
+                                name="note"
+                                placeholder="Reason"
+                                required
+                            >
+
+                        {% endif %}
+
+
+                        <!-- Action Button -->
+
+                        <button class="btn sm {{ 'danger' if nxt == 'cancelled' }}">
+
+                            {{ 'Mark ' ~ nxt|replace('_',' ') if nxt != 'cancelled' else 'Cancel order' }}
+
+                        </button>
+
+                    </form>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+{% else %}
+
+    <div class="card muted">
+        No orders found.
+    </div>
+
+{% endfor %}
+
+
+<!-- =====================================
+     PAGINATION
+====================================== -->
+
+<div class="pager">
+
+    {% if page > 1 %}
+
+        <a
+            class="btn sm ghost"
+            href="{{ url_for('vendor.orders', page=page-1, status=status) }}"
+        >
+            ← Prev
+        </a>
+
+    {% endif %}
+
+
+    {% if has_next %}
+
+        <a
+            class="btn sm ghost"
+            href="{{ url_for('vendor.orders', page=page+1, status=status) }}"
+        >
+            Next →
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,95 @@
+
+<!-- Address Basic Details -->
+<div class="form-row">
+
+    <input
+        type="text"
+        name="label"
+        placeholder="Label (Home/Office)"
+        value="{{ a.label or '' }}"
+    >
+
+    <input
+        type="text"
+        name="recipient_name"
+        placeholder="Recipient name *"
+        required
+        value="{{ a.recipient_name or '' }}"
+    >
+
+    <input
+        type="tel"
+        name="phone"
+        placeholder="Phone *"
+        required
+        pattern="[6-9][0-9]{9}"
+        value="{{ a.phone or '' }}"
+    >
+
+</div>
+
+<!-- Address Lines -->
+<div class="form-row">
+
+    <input
+        type="text"
+        name="line1"
+        placeholder="Address line 1 *"
+        required
+        value="{{ a.line1 or '' }}"
+    >
+
+    <input
+        type="text"
+        name="line2"
+        placeholder="Address line 2"
+        value="{{ a.line2 or '' }}"
+    >
+
+</div>
+
+<!-- City, State and PIN Code -->
+<div class="form-row">
+
+    <input
+        type="text"
+        name="city"
+        placeholder="City *"
+        required
+        value="{{ a.city or '' }}"
+    >
+
+    <input
+        type="text"
+        name="state"
+        placeholder="State *"
+        required
+        value="{{ a.state or '' }}"
+    >
+
+    <input
+        type="text"
+        name="postal_code"
+        placeholder="PIN code *"
+        required
+        pattern="[0-9]{6}"
+        value="{{ a.postal_code or '' }}"
+    >
+
+</div>
+
+<!-- Default Address -->
+<label>
+
+    <input
+        type="checkbox"
+        name="is_default"
+        {{ 'checked' if a.is_default }}
+    >
+
+    Set as default
+
+</label>
+
+<br>
+<br>

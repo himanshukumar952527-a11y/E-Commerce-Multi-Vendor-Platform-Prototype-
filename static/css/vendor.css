@@ -1,0 +1,405 @@
+
+/* ========================================
+   1. CSS VARIABLES / THEME
+======================================== */
+
+:root {
+    --bg: #f4f6fb;
+    --card: #fff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --brand: #4f46e5;
+    --brand-d: #4338ca;
+    --line: #e5e7eb;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --bad: #dc2626;
+}
+
+/* Dark Mode */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #e5e7eb;
+        --muted: #94a3b8;
+        --line: #334155;
+    }
+}
+
+
+/* ========================================
+   2. GLOBAL STYLES
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    color: var(--brand);
+    text-decoration: none;
+}
+
+h1 {
+    margin: 0 0 18px;
+    font-size: 1.5rem;
+}
+
+h3 {
+    margin: 0 0 12px;
+}
+
+
+/* ========================================
+   3. MAIN LAYOUT
+======================================== */
+
+.shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main {
+    flex: 1;
+    padding: 24px;
+    min-width: 0;
+}
+
+.main.full {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+
+/* ========================================
+   4. SIDEBAR
+======================================== */
+
+.side {
+    width: 230px;
+    background: #111827;
+    color: #e5e7eb;
+    padding: 20px 12px;
+    flex-shrink: 0;
+}
+
+.side h2 {
+    margin: 0 8px 18px;
+    font-size: 1.1rem;
+    color: #fff;
+}
+
+.side a {
+    display: block;
+    color: #cbd5e1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 2px;
+    font-size: 0.93rem;
+}
+
+.side a:hover,
+.side a.on {
+    background: #312e81;
+    color: #fff;
+}
+
+
+/* ========================================
+   5. CARDS & GRID
+======================================== */
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    margin-bottom: 18px;
+}
+
+.stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.stat b {
+    display: block;
+    font-size: 1.45rem;
+    margin-top: 4px;
+}
+
+
+/* ========================================
+   6. TEXT & MUTED CONTENT
+======================================== */
+
+.muted {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+
+/* ========================================
+   7. ALERT MESSAGES
+======================================== */
+
+.alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.93rem;
+}
+
+.alert.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.alert.danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.alert.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+
+/* ========================================
+   8. TABLES
+======================================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+.tablewrap {
+    overflow-x: auto;
+}
+
+
+/* ========================================
+   9. FORMS & INPUT FIELDS
+======================================== */
+
+label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 10px 0 4px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+}
+
+.row {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+
+/* ========================================
+   10. BUTTONS
+======================================== */
+
+.btn {
+    display: inline-block;
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.btn:hover {
+    background: var(--brand-d);
+}
+
+.btn.sm {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+}
+
+.btn.ghost {
+    background: transparent;
+    color: var(--brand);
+    border: 1px solid var(--brand);
+}
+
+.btn.danger {
+    background: var(--bad);
+}
+
+
+/* ========================================
+   11. BADGES / STATUS LABELS
+======================================== */
+
+.badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* Success Status */
+
+.badge.active,
+.badge.approved,
+.badge.delivered,
+.badge.verified,
+.badge.paid,
+.badge.confirmed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Pending Status */
+
+.badge.draft,
+.badge.pending,
+.badge.packed,
+.badge.under_review,
+.badge.payable {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Error / Inactive Status */
+
+.badge.inactive,
+.badge.suspended,
+.badge.rejected,
+.badge.cancelled,
+.badge.failed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* ========================================
+   12. IMAGES & INLINE ELEMENTS
+======================================== */
+
+.thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #e5e7eb;
+}
+
+.inline {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.inline input,
+.inline select {
+    width: auto;
+}
+
+
+/* ========================================
+   13. PAGINATION & FILTERS
+======================================== */
+
+.pager {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.filters input,
+.filters select {
+    width: auto;
+}
+
+
+/* ========================================
+   14. RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 760px) {
+
+    .shell {
+        flex-direction: column;
+    }
+
+    .side {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 10px;
+    }
+
+    .side h2 {
+        width: 100%;
+    }
+
+    .main {
+        padding: 14px;
+    }
+}
