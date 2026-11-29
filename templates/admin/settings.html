@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .settings-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .settings-card h2 {
+            color: #102a43;
+            margin-bottom: 8px;
+        }
+
+        .settings-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .settings-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .save-btn {
+            background: #1769aa;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #102a43;
+        }
+
+        .setting-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 16px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .setting-option:last-child {
+            border-bottom: none;
+        }
+
+        .setting-option h3 {
+            font-size: 15px;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .setting-option p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .setting-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .account-info {
+            color: #334155;
+            line-height: 2;
+        }
+
+        @media(max-width: 650px) {
+            .settings-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="settings-container">
+
+    <a href="/admin/dashboard">← Back to Admin Dashboard</a>
+
+    <div class="welcome-section" style="margin-top:20px;">
+        <h1>Platform Settings</h1>
+        <p>Manage general platform information and preferences.</p>
+    </div>
+
+    <!-- General Settings -->
+    <section class="settings-card">
+
+        <h2>General Settings</h2>
+        <p class="settings-description">
+            Configure the basic information of your marketplace.
+        </p>
+
+        <form id="generalSettingsForm">
+
+            <div class="settings-form">
+
+                <div class="form-group">
+                    <label for="platformName">Platform Name</label>
+                    <input type="text" id="platformName"
+                           value="MarketHub" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="supportEmail">Support Email</label>
+                    <input type="email" id="supportEmail"
+                           value="support@markethub.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactNumber">Contact Number</label>
+                    <input type="tel" id="contactNumber"
+                           value="9876543210" maxlength="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="platformStatus">Platform Status</label>
+                    <select id="platformStatus">
+                        <option value="active">Active</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="platformDescription">Platform Description</label>
+                    <textarea id="platformDescription">MarketHub is a multivendor e-commerce platform connecting customers with vendors.</textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="save-btn">Save General Settings</button>
+
+        </form>
+
+    </section>
+
+    <!-- Notification Settings -->
+    <section class="settings-card">
+
+        <h2>Notification Preferences</h2>
+        <p class="settings-description">
+            Manage which platform notifications should be enabled.
+        </p>
+
+        <div class="setting-option">
+            <div>
+                <h3>New Vendor Applications</h3>
+                <p>Receive notifications when a vendor applies.</p>
+            </div>
+            <input type="checkbox" id="vendorNotifications" checked>
+        </div>
+
+        <div class="setting-option">
+            <div>
+                <h3>New Customer Orders</h3>
+                <p>Receive notifications for new orders.</p>
+            </div>
+            <input type="checkbox" id="orderNotifications" checked>
+        </div>
+
+        <div class="setting-option">
+            <div>
+                <h3>Payment Notifications</h3>
+                <p>Receive updates about payment transactions.</p>
+            </div>
+            <input type="checkbox" id="paymentNotifications" checked>
+        </div>
+
+        <div class="setting-option">
+            <div>
+                <h3>System Notifications</h3>
+                <p>Receive important platform alerts.</p>
+            </div>
+            <input type="checkbox" id="systemNotifications" checked>
+        </div>
+
+        <button type="button" class="save-btn" id="saveNotifications">
+            Save Notification Preferences
+        </button>
+
+    </section>
+
+    <!-- Admin Account Information -->
+    <section class="settings-card">
+
+        <h2>Admin Account Information</h2>
+        <p class="settings-description">
+            Basic information about the current administrator.
+        </p>
+
+        <div class="account-info">
+            <p><strong>Account Role:</strong> Administrator</p>
+            <p><strong>Access Level:</strong> Full Platform Access</p>
+            <p><strong>Account Status:</strong> Active</p>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    document.getElementById("generalSettingsForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const name = document.getElementById("platformName").value.trim();
+        const email = document.getElementById("supportEmail").value.trim();
+        const phone = document.getElementById("contactNumber").value.trim();
+
+        if (name.length < 2) {
+            alert("Please enter a valid platform name.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            alert("Please enter a valid support email.");
+            return;
+        }
+
+        if (!/^\d{10}$/.test(phone)) {
+            alert("Contact number must contain exactly 10 digits.");
+            return;
+        }
+
+        alert("General settings saved successfully! (Demo)");
+    });
+
+    document.getElementById("saveNotifications").addEventListener("click", function() {
+        alert("Notification preferences saved successfully! (Demo)");
+    });
+</script>
+
+</body>
+</html>

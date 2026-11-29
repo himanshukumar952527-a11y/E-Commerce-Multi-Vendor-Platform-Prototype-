@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Management | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .admin-container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .payment-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .payment-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .payment-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .payment-controls input,
+        .payment-controls select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .payment-controls input {
+            flex: 1;
+        }
+
+        .payment-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .payment-table th,
+        .payment-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .payment-table th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .success-status {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .pending-status {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .failed-status {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 900px) {
+            .payment-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .payment-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="admin-container">
+
+    <a href="/admin/dashboard">← Back to Admin Dashboard</a>
+
+    <div class="welcome-section" style="margin-top:20px;">
+        <h1>Payment Management</h1>
+        <p>Monitor customer payments and platform transaction records.</p>
+    </div>
+
+    <!-- Payment Statistics -->
+    <section class="payment-stats">
+
+        <div class="stat-card">
+            <span class="emoji">💳</span>
+            <h2 id="totalPayments">6</h2>
+            <p>Total Payments</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">✅</span>
+            <h2 id="successfulPayments">3</h2>
+            <p>Successful Payments</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">⏳</span>
+            <h2 id="pendingPayments">2</h2>
+            <p>Pending Payments</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">❌</span>
+            <h2 id="failedPayments">1</h2>
+            <p>Failed Payments</p>
+        </div>
+
+    </section>
+
+    <!-- Transactions -->
+    <section class="payment-section">
+
+        <h2 style="margin-bottom:20px;">Customer Transactions</h2>
+
+        <div class="payment-controls">
+
+            <input type="text" id="paymentSearch"
+                   placeholder="Search transaction ID, order ID or customer...">
+
+            <select id="paymentFilter">
+                <option value="all">All Payments</option>
+                <option value="success">Successful</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+            </select>
+
+        </div>
+
+        <table class="payment-table">
+
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Payment Method</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="paymentTableBody">
+
+                <tr data-status="success">
+                    <td>TXN1001</td>
+                    <td>MH1001</td>
+                    <td>Rahul Sharma</td>
+                    <td>UPI</td>
+                    <td>₹2,500</td>
+                    <td>25 Nov 2026</td>
+                    <td><span class="payment-status success-status">Successful</span></td>
+                </tr>
+
+                <tr data-status="success">
+                    <td>TXN1002</td>
+                    <td>MH1002</td>
+                    <td>Priya Verma</td>
+                    <td>Card</td>
+                    <td>₹4,200</td>
+                    <td>26 Nov 2026</td>
+                    <td><span class="payment-status success-status">Successful</span></td>
+                </tr>
+
+                <tr data-status="pending">
+                    <td>TXN1003</td>
+                    <td>MH1003</td>
+                    <td>Amit Kumar</td>
+                    <td>COD</td>
+                    <td>₹1,499</td>
+                    <td>27 Nov 2026</td>
+                    <td><span class="payment-status pending-status">Pending</span></td>
+                </tr>
+
+                <tr data-status="success">
+                    <td>TXN1004</td>
+                    <td>MH1004</td>
+                    <td>Neha Singh</td>
+                    <td>UPI</td>
+                    <td>₹3,100</td>
+                    <td>27 Nov 2026</td>
+                    <td><span class="payment-status success-status">Successful</span></td>
+                </tr>
+
+                <tr data-status="failed">
+                    <td>TXN1005</td>
+                    <td>MH1005</td>
+                    <td>Rohit Gupta</td>
+                    <td>Card</td>
+                    <td>₹899</td>
+                    <td>28 Nov 2026</td>
+                    <td><span class="payment-status failed-status">Failed</span></td>
+                </tr>
+
+                <tr data-status="pending">
+                    <td>TXN1006</td>
+                    <td>MH1006</td>
+                    <td>Anjali Singh</td>
+                    <td>COD</td>
+                    <td>₹1,800</td>
+                    <td>28 Nov 2026</td>
+                    <td><span class="payment-status pending-status">Pending</span></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="empty-message" id="emptyMessage">
+            No payment transactions found.
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("paymentSearch");
+    const statusFilter = document.getElementById("paymentFilter");
+    const tableBody = document.getElementById("paymentTableBody");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    function updateStats() {
+
+        const rows = tableBody.querySelectorAll("tr");
+
+        let success = 0;
+        let pending = 0;
+        let failed = 0;
+
+        rows.forEach(function (row) {
+            if (row.dataset.status === "success") success++;
+            if (row.dataset.status === "pending") pending++;
+            if (row.dataset.status === "failed") failed++;
+        });
+
+        document.getElementById("totalPayments").textContent = rows.length;
+        document.getElementById("successfulPayments").textContent = success;
+        document.getElementById("pendingPayments").textContent = pending;
+        document.getElementById("failedPayments").textContent = failed;
+    }
+
+    function filterPayments() {
+
+        const searchValue = searchInput.value.trim().toLowerCase();
+        const selectedStatus = statusFilter.value;
+
+        const rows = tableBody.querySelectorAll("tr");
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const rowText = row.textContent.toLowerCase();
+            const status = row.dataset.status;
+
+            const matchesSearch = rowText.includes(searchValue);
+            const matchesStatus =
+                selectedStatus === "all" || selectedStatus === status;
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        emptyMessage.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterPayments);
+    statusFilter.addEventListener("change", filterPayments);
+
+    updateStats();
+
+});
+</script>
+
+</body>
+</html>

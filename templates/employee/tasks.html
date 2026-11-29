@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .task-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .task-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .task-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .task-card h2 {
+            color: #102a43;
+            margin: 10px 0 5px;
+        }
+
+        .task-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .task-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .task-table th,
+        .task-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .task-table th {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .task-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .in-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .priority-high {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .priority-medium {
+            color: #d97706;
+            font-weight: 600;
+        }
+
+        .priority-low {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .view-btn {
+            background: #1769aa;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .task-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .modal-content h2 {
+            color: #102a43;
+            margin-bottom: 18px;
+        }
+
+        .modal-content p {
+            margin: 12px 0;
+            color: #334155;
+        }
+
+        .modal-content label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: 600;
+        }
+
+        .modal-content select,
+        .modal-content textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .modal-content textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #1769aa;
+            color: white;
+        }
+
+        .close-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        @media(max-width: 800px) {
+            .task-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .task-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="task-container">
+
+    <a href="/employee/dashboard">← Back to Employee Dashboard</a>
+
+    <div class="welcome-section" style="margin-top:20px;">
+        <h1>Task Management</h1>
+        <p>View assigned tasks and track your work progress.</p>
+    </div>
+
+    <!-- Task Statistics -->
+    <section class="task-stats">
+
+        <div class="task-card">
+            <span>📋 Total Tasks</span>
+            <h2 id="totalTasks">5</h2>
+        </div>
+
+        <div class="task-card">
+            <span>🟡 Pending</span>
+            <h2 id="pendingTasks">2</h2>
+        </div>
+
+        <div class="task-card">
+            <span>🔵 In Progress</span>
+            <h2 id="progressTasks">2</h2>
+        </div>
+
+        <div class="task-card">
+            <span>🟢 Completed</span>
+            <h2 id="completedTasks">1</h2>
+        </div>
+
+    </section>
+
+    <!-- Tasks Table -->
+    <section class="task-card">
+
+        <h2 style="margin-bottom:20px;">My Assigned Tasks</h2>
+
+        <div class="task-table-wrapper">
+            <table class="task-table">
+
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Task Title</th>
+                        <th>Assigned Date</th>
+                        <th>Due Date</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="taskTableBody">
+
+                    <tr data-id="TSK1001" data-title="Verify Vendor Documents"
+                        data-description="Check submitted vendor documents and verify their details."
+                        data-assigned="25 Nov 2026" data-due="30 Nov 2026"
+                        data-priority="High" data-status="Pending">
+                        <td>TSK1001</td>
+                        <td>Verify Vendor Documents</td>
+                        <td>25 Nov 2026</td>
+                        <td>30 Nov 2026</td>
+                        <td class="priority-high">High</td>
+                        <td><span class="task-status pending">Pending</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TSK1002" data-title="Review Customer Complaints"
+                        data-description="Review open customer support tickets and identify required actions."
+                        data-assigned="26 Nov 2026" data-due="29 Nov 2026"
+                        data-priority="Medium" data-status="In Progress">
+                        <td>TSK1002</td>
+                        <td>Review Customer Complaints</td>
+                        <td>26 Nov 2026</td>
+                        <td>29 Nov 2026</td>
+                        <td class="priority-medium">Medium</td>
+                        <td><span class="task-status in-progress">In Progress</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TSK1003" data-title="Check Order Issues"
+                        data-description="Investigate reported order delays and coordinate with the concerned team."
+                        data-assigned="27 Nov 2026" data-due="01 Dec 2026"
+                        data-priority="High" data-status="Pending">
+                        <td>TSK1003</td>
+                        <td>Check Order Issues</td>
+                        <td>27 Nov 2026</td>
+                        <td>01 Dec 2026</td>
+                        <td class="priority-high">High</td>
+                        <td><span class="task-status pending">Pending</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TSK1004" data-title="Update Product Records"
+                        data-description="Review product information and report incorrect listings."
+                        data-assigned="27 Nov 2026" data-due="02 Dec 2026"
+                        data-priority="Low" data-status="In Progress">
+                        <td>TSK1004</td>
+                        <td>Update Product Records</td>
+                        <td>27 Nov 2026</td>
+                        <td>02 Dec 2026</td>
+                        <td class="priority-low">Low</td>
+                        <td><span class="task-status in-progress">In Progress</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TSK1005" data-title="Prepare Daily Report"
+                        data-description="Prepare and submit the daily operations report to the administrator."
+                        data-assigned="24 Nov 2026" data-due="28 Nov 2026"
+                        data-priority="Medium" data-status="Completed">
+                        <td>TSK1005</td>
+                        <td>Prepare Daily Report</td>
+                        <td>24 Nov 2026</td>
+                        <td>28 Nov 2026</td>
+                        <td class="priority-medium">Medium</td>
+                        <td><span class="task-status completed">Completed</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Task Details Modal -->
+<div class="task-modal" id="taskModal">
+
+    <div class="modal-content">
+
+        <h2>Task Details</h2>
+
+        <p><strong>Task ID:</strong> <span id="modalTaskId"></span></p>
+        <p><strong>Title:</strong> <span id="modalTaskTitle"></span></p>
+        <p><strong>Description:</strong> <span id="modalTaskDescription"></span></p>
+        <p><strong>Assigned Date:</strong> <span id="modalAssignedDate"></span></p>
+        <p><strong>Due Date:</strong> <span id="modalDueDate"></span></p>
+        <p><strong>Priority:</strong> <span id="modalPriority"></span></p>
+
+        <label for="taskStatus">Update Task Status</label>
+
+        <select id="taskStatus">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+        </select>
+
+        <label for="taskNotes">Work Notes</label>
+        <textarea id="taskNotes" placeholder="Enter your work progress..."></textarea>
+
+        <div class="modal-actions">
+            <button class="close-btn" id="closeModal">Close</button>
+            <button class="save-btn" id="saveTask">Save Changes</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const taskTableBody = document.getElementById("taskTableBody");
+    const taskModal = document.getElementById("taskModal");
+
+    let selectedTask = null;
+
+    function updateTaskStats() {
+        const rows = [...taskTableBody.querySelectorAll("tr")];
+
+        document.getElementById("totalTasks").textContent = rows.length;
+
+        document.getElementById("pendingTasks").textContent =
+            rows.filter(row => row.dataset.status === "Pending").length;
+
+        document.getElementById("progressTasks").textContent =
+            rows.filter(row => row.dataset.status === "In Progress").length;
+
+        document.getElementById("completedTasks").textContent =
+            rows.filter(row => row.dataset.status === "Completed").length;
+    }
+
+    taskTableBody.addEventListener("click", function(e) {
+
+        if (!e.target.classList.contains("view-btn")) return;
+
+        selectedTask = e.target.closest("tr");
+
+        document.getElementById("modalTaskId").textContent = selectedTask.dataset.id;
+        document.getElementById("modalTaskTitle").textContent = selectedTask.dataset.title;
+        document.getElementById("modalTaskDescription").textContent = selectedTask.dataset.description;
+        document.getElementById("modalAssignedDate").textContent = selectedTask.dataset.assigned;
+        document.getElementById("modalDueDate").textContent = selectedTask.dataset.due;
+        document.getElementById("modalPriority").textContent = selectedTask.dataset.priority;
+        document.getElementById("taskStatus").value = selectedTask.dataset.status;
+        document.getElementById("taskNotes").value = "";
+
+        taskModal.style.display = "flex";
+    });
+
+    document.getElementById("closeModal").addEventListener("click", function() {
+        taskModal.style.display = "none";
+    });
+
+    document.getElementById("saveTask").addEventListener("click", function() {
+
+        if (!selectedTask) return;
+
+        const status = document.getElementById("taskStatus").value;
+
+        if (status === "Completed" &&
+            !document.getElementById("taskNotes").value.trim()) {
+            alert("Please enter work notes before completing the task.");
+            return;
+        }
+
+        selectedTask.dataset.status = status;
+
+        const statusCell = selectedTask.children[5];
+        statusCell.innerHTML = "";
+
+        const badge = document.createElement("span");
+        badge.className = "task-status";
+
+        if (status === "Pending") badge.classList.add("pending");
+        if (status === "In Progress") badge.classList.add("in-progress");
+        if (status === "Completed") badge.classList.add("completed");
+
+        badge.textContent = status;
+        statusCell.appendChild(badge);
+
+        updateTaskStats();
+
+        taskModal.style.display = "none";
+
+        alert("Task updated successfully! (Demo)");
+    });
+
+    updateTaskStats();
+</script>
+
+</body>
+</html>

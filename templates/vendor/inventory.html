@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory Management | MarketHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .inventory-page {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .inventory-header h1 {
+            color: #102a43;
+            margin-bottom: 8px;
+        }
+
+        .inventory-header p {
+            color: #64748b;
+        }
+
+        .inventory-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .inventory-card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .inventory-card h2 {
+            color: #102a43;
+            margin: 12px 0 5px;
+            font-size: 27px;
+        }
+
+        .inventory-card p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .inventory-icon {
+            font-size: 27px;
+        }
+
+        .inventory-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .inventory-toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .inventory-toolbar input,
+        .inventory-toolbar select {
+            padding: 11px;
+            border: 1px solid #dbe2ea;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .inventory-toolbar input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .inventory-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .inventory-table th,
+        .inventory-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .inventory-table th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .stock-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stock-in {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .stock-low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .stock-out {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .update-stock-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .inventory-empty {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        @media (max-width: 1000px) {
+            .inventory-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .inventory-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .inventory-container {
+                padding: 15px;
+            }
+        }
+
+        #stockProductName {
+    color: #64748b;
+    margin-bottom: 15px;
+}
+
+#stockForm label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+#stockForm input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+}
+    </style>
+</head>
+
+<body>
+
+    <header class="auth-navbar">
+        <a href="/" class="logo">Market<span>Hub</span></a>
+
+        <a href="/vendor/dashboard" class="back-home">
+            ← Vendor Dashboard
+        </a>
+    </header>
+
+    <main class="inventory-page">
+
+        <div class="inventory-header">
+            <div>
+                <h1>Inventory Management</h1>
+                <p>Monitor and manage your product stock.</p>
+            </div>
+
+            <a href="/vendor/products/add" class="add-product-btn">
+                + Add New Product
+            </a>
+        </div>
+
+        <!-- Inventory Summary -->
+
+        <section class="inventory-summary">
+
+            <div class="inventory-card">
+                <div class="inventory-icon">📦</div>
+                <h2 id="totalProducts">3</h2>
+                <p>Total Products</p>
+            </div>
+
+            <div class="inventory-card">
+                <div class="inventory-icon">✅</div>
+                <h2 id="inStockProducts">2</h2>
+                <p>In Stock</p>
+            </div>
+
+            <div class="inventory-card">
+                <div class="inventory-icon">⚠️</div>
+                <h2 id="lowStockProducts">0</h2>
+                <p>Low Stock</p>
+            </div>
+
+            <div class="inventory-card">
+                <div class="inventory-icon">❌</div>
+                <h2 id="outOfStockProducts">1</h2>
+                <p>Out of Stock</p>
+            </div>
+
+        </section>
+
+        <!-- Inventory Table -->
+
+        <section class="inventory-container">
+
+            <div class="inventory-toolbar">
+
+                <input type="search"
+                       id="inventorySearch"
+                       placeholder="Search product or SKU...">
+
+                <select id="inventoryFilter">
+                    <option value="all">All Stock Status</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
+
+            </div>
+
+            <div class="inventory-table-wrapper">
+
+                <table class="inventory-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Available Stock</th>
+                            <th>Stock Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="inventoryTableBody">
+
+                        <tr data-stock="in-stock">
+                            <td>Casual Sports Shoes</td>
+                            <td>MH-SHOE-001</td>
+                            <td>Fashion</td>
+                            <td class="stock-quantity">45</td>
+                            <td>
+                                <span class="stock-status stock-in">
+                                    In Stock
+                                </span>
+                            </td>
+                            <td>
+                                <button class="update-stock-btn" type="button">
+                                    Update Stock
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr data-stock="in-stock">
+                            <td>Wireless Headphones</td>
+                            <td>MH-ELEC-002</td>
+                            <td>Electronics</td>
+                            <td class="stock-quantity">30</td>
+                            <td>
+                                <span class="stock-status stock-in">
+                                    In Stock
+                                </span>
+                            </td>
+                            <td>
+                                <button class="update-stock-btn" type="button">
+                                    Update Stock
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr data-stock="out-of-stock">
+                            <td>Premium Backpack</td>
+                            <td>MH-BAG-003</td>
+                            <td>Accessories</td>
+                            <td class="stock-quantity">0</td>
+                            <td>
+                                <span class="stock-status stock-out">
+                                    Out of Stock
+                                </span>
+                            </td>
+                            <td>
+                                <button class="update-stock-btn" type="button">
+                                    Update Stock
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="inventory-empty" id="inventoryEmpty">
+                <h3>No products found!</h3>
+                <p>Try changing your search or stock filter.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+<!-- Update Stock Modal -->
+<div class="modal-overlay" id="stockModal">
+
+    <div class="delete-modal edit-modal">
+
+        <h2>Update Stock</h2>
+
+        <p id="stockProductName"></p>
+
+        <form id="stockForm">
+
+            <label>New Stock Quantity</label>
+
+            <input
+                type="number"
+                id="newStockQuantity"
+                min="0"
+                step="1"
+                required
+            >
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancelStock">
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Save Stock
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+
+</body>
+</html>

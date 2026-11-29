@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Profile | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .profile-container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .profile-card h2 {
+            color: #102a43;
+            margin-bottom: 25px;
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background: #1769aa;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .save-btn:hover {
+            background: #102a43;
+        }
+
+        .profile-status {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="profile-container">
+
+        <a href="/vendor/dashboard">← Back to Dashboard</a>
+
+        <div class="welcome-section" style="margin-top:20px;">
+            <h1>Store Profile</h1>
+            <p>Manage your business information and store details.</p>
+        </div>
+
+        <section class="profile-card">
+
+            <span class="profile-status">Demo Store Profile</span>
+
+            <h2>Business Information</h2>
+
+            <form id="storeProfileForm" class="profile-form">
+
+                <div class="form-group">
+                    <label>Business Name</label>
+                    <input type="text" id="storeName"
+                           value="Fashion Hub" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Owner Name</label>
+                    <input type="text" id="ownerName"
+                           value="Rahul Sharma" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Business Email</label>
+                    <input type="email" id="storeEmail"
+                           value="fashionhub@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="storePhone"
+                           value="9876543210" maxlength="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Business Category</label>
+                    <select id="storeCategory" required>
+                        <option value="Fashion" selected>Fashion</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Home & Living">Home & Living</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>GSTIN (Optional)</label>
+                    <input type="text" id="storeGST"
+                           placeholder="Enter GSTIN">
+                </div>
+
+                <div class="form-group full">
+                    <label>Business Address</label>
+                    <textarea id="storeAddress" required>New Delhi, India</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" id="storeCity"
+                           value="New Delhi" required>
+                </div>
+
+                <div class="form-group">
+                    <label>State</label>
+                    <input type="text" id="storeState"
+                           value="Delhi" required>
+                </div>
+
+                <div class="form-group">
+                    <label>PIN Code</label>
+                    <input type="text" id="storePincode"
+                           value="110001" maxlength="6" required>
+                </div>
+
+                <div class="form-group full">
+                    <button type="submit" class="save-btn">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.getElementById("storeProfileForm")
+        .addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const phone = document.getElementById("storePhone").value;
+            const pincode = document.getElementById("storePincode").value;
+
+            if (!/^[0-9]{10}$/.test(phone)) {
+                alert("Enter a valid 10-digit phone number.");
+                return;
+            }
+
+            if (!/^[0-9]{6}$/.test(pincode)) {
+                alert("Enter a valid 6-digit PIN code.");
+                return;
+            }
+
+            alert("Store profile updated successfully! (Demo)");
+        });
+    </script>
+
+</body>
+</html>

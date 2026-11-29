@@ -1,0 +1,532 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .orders-container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #102a43;
+            margin-bottom: 6px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #102a43;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+        }
+
+        .order-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .order-stat {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .order-stat h2 {
+            color: #102a43;
+            margin: 8px 0;
+        }
+
+        .order-stat p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .orders-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .order-filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .order-filters input,
+        .order-filters select {
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .order-filters input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        .orders-table th,
+        .orders-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .orders-table th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .confirmed {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .processing {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .shipped {
+            background: #cffafe;
+            color: #0e7490;
+        }
+
+        .delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .view-btn,
+        .update-order-btn {
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 2px;
+        }
+
+        .view-btn {
+            background: #102a43;
+        }
+
+        .update-order-btn {
+            background: #2563eb;
+        }
+
+        .empty-orders {
+            display: none;
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        /* Modal Styling */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .order-details-modal {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 25px;
+            border-radius: 12px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header button {
+            border: none;
+            background: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #475569;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-label {
+            color: #64748b;
+        }
+
+        .detail-value {
+            color: #102a43;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .detail-heading {
+            margin: 22px 0 10px;
+            color: #102a43;
+        }
+
+        .detail-product {
+            background: #f8fafc;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .status-form label {
+            display: block;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .status-form select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .save-status-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        @media(max-width: 800px) {
+            .order-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .order-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .orders-panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="orders-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1>Manage Orders</h1>
+            <p>View and manage orders received by your store.</p>
+        </div>
+
+        <a href="/vendor/dashboard" class="back-btn">
+            ← Dashboard
+        </a>
+    </div>
+
+    <!-- Order Statistics -->
+    <section class="order-stats">
+
+        <div class="order-stat">
+            <p>Total Orders</p>
+            <h2 id="totalOrders">5</h2>
+            <p>All received orders</p>
+        </div>
+
+        <div class="order-stat">
+            <p>Pending Orders</p>
+            <h2 id="pendingOrders">2</h2>
+            <p>Awaiting confirmation</p>
+        </div>
+
+        <div class="order-stat">
+            <p>Processing Orders</p>
+            <h2 id="processingOrders">1</h2>
+            <p>Being prepared</p>
+        </div>
+
+        <div class="order-stat">
+            <p>Delivered Orders</p>
+            <h2 id="deliveredOrders">1</h2>
+            <p>Successfully delivered</p>
+        </div>
+
+    </section>
+
+    <!-- Orders Table -->
+    <section class="orders-panel">
+
+        <h2>All Orders</h2>
+
+        <!-- Search and Filter -->
+        <div class="order-filters">
+
+            <input
+                type="text"
+                id="orderSearch"
+                placeholder="Search by Order ID or Customer Name..."
+            >
+
+            <select id="orderStatusFilter">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+
+        </div>
+
+        <!-- Orders Table -->
+        <div class="table-wrapper">
+
+            <table class="orders-table">
+
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Order Date</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ordersTableBody">
+
+                    <tr>
+                        <td>#MH1001</td>
+                        <td>Rahul Sharma</td>
+                        <td>28 Nov 2026</td>
+                        <td>2</td>
+                        <td>₹2,500</td>
+                        <td>
+                            <span class="order-status pending">Pending</span>
+                        </td>
+                        <td>
+                            <button class="view-btn">View</button>
+                            <button class="update-order-btn">Update</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>#MH1002</td>
+                        <td>Priya Verma</td>
+                        <td>28 Nov 2026</td>
+                        <td>3</td>
+                        <td>₹4,200</td>
+                        <td>
+                            <span class="order-status confirmed">Confirmed</span>
+                        </td>
+                        <td>
+                            <button class="view-btn">View</button>
+                            <button class="update-order-btn">Update</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>#MH1003</td>
+                        <td>Amit Kumar</td>
+                        <td>27 Nov 2026</td>
+                        <td>1</td>
+                        <td>₹1,499</td>
+                        <td>
+                            <span class="order-status processing">Processing</span>
+                        </td>
+                        <td>
+                            <button class="view-btn">View</button>
+                            <button class="update-order-btn">Update</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>#MH1004</td>
+                        <td>Neha Singh</td>
+                        <td>26 Nov 2026</td>
+                        <td>2</td>
+                        <td>₹3,100</td>
+                        <td>
+                            <span class="order-status delivered">Delivered</span>
+                        </td>
+                        <td>
+                            <button class="view-btn">View</button>
+                            <button class="update-order-btn">Update</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>#MH1005</td>
+                        <td>Rohit Gupta</td>
+                        <td>25 Nov 2026</td>
+                        <td>1</td>
+                        <td>₹899</td>
+                        <td>
+                            <span class="order-status pending">Pending</span>
+                        </td>
+                        <td>
+                            <button class="view-btn">View</button>
+                            <button class="update-order-btn">Update</button>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-orders" id="emptyOrders">
+            <h3>No Orders Found</h3>
+            <p>Try changing your search or status filter.</p>
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- Order Details Modal -->
+<div class="modal-overlay" id="orderDetailsModal">
+
+    <div class="order-details-modal">
+
+        <div class="modal-header">
+            <h2>Order Details</h2>
+            <button type="button" id="closeOrderModal">&times;</button>
+        </div>
+
+        <div id="orderDetailsContent"></div>
+
+    </div>
+
+</div>
+
+
+<!-- Update Order Status Modal -->
+<div class="modal-overlay" id="updateStatusModal">
+
+    <div class="order-details-modal">
+
+        <div class="modal-header">
+            <h2>Update Order Status</h2>
+            <button type="button" id="closeStatusModal">&times;</button>
+        </div>
+
+        <form id="updateStatusForm" class="status-form">
+
+            <p id="selectedOrderId"></p>
+
+            <label for="newOrderStatus">
+                Select New Status
+            </label>
+
+            <select id="newOrderStatus" required>
+
+                <option value="">Choose Status</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+
+            </select>
+
+            <button type="submit" class="save-status-btn">
+                Save Status
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- JavaScript -->
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+
+</body>
+</html>

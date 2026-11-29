@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .admin-container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .user-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .user-table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .user-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .user-controls input,
+        .user-controls select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .user-controls input {
+            flex: 1;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .user-table th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .role-badge {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .user-status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .active-status {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive-status {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 850px) {
+            .user-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .user-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .user-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="admin-container">
+
+    <a href="/admin/dashboard">← Back to Admin Dashboard</a>
+
+    <div class="welcome-section" style="margin-top:20px;">
+        <h1>User Management</h1>
+        <p>View and manage all registered users on MarketHub.</p>
+    </div>
+
+    <!-- Statistics -->
+    <section class="user-stats">
+
+        <div class="stat-card">
+            <span class="emoji">👥</span>
+            <h2 id="totalUsers">6</h2>
+            <p>Total Users</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">🛍️</span>
+            <h2 id="customerCount">2</h2>
+            <p>Customers</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">🏪</span>
+            <h2 id="vendorCount">2</h2>
+            <p>Vendors</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">👨‍💼</span>
+            <h2 id="employeeCount">2</h2>
+            <p>Employees</p>
+        </div>
+
+    </section>
+
+    <!-- User Table -->
+    <section class="user-table-section">
+
+        <h2 style="margin-bottom:20px;">Registered Users</h2>
+
+        <div class="user-controls">
+            <input type="text" id="userSearch"
+                   placeholder="Search by name or email...">
+
+            <select id="roleFilter">
+                <option value="all">All Roles</option>
+                <option value="customer">Customer</option>
+                <option value="vendor">Vendor</option>
+                <option value="employee">Employee</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+
+        <table class="user-table">
+
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="userTableBody">
+
+                <tr data-role="customer">
+                    <td>USR001</td>
+                    <td>Rahul Sharma</td>
+                    <td>rahul@example.com</td>
+                    <td><span class="role-badge">Customer</span></td>
+                    <td>20 Nov 2026</td>
+                    <td><span class="user-status active-status">Active</span></td>
+                </tr>
+
+                <tr data-role="customer">
+                    <td>USR002</td>
+                    <td>Priya Verma</td>
+                    <td>priya@example.com</td>
+                    <td><span class="role-badge">Customer</span></td>
+                    <td>21 Nov 2026</td>
+                    <td><span class="user-status active-status">Active</span></td>
+                </tr>
+
+                <tr data-role="vendor">
+                    <td>USR003</td>
+                    <td>Amit Kumar</td>
+                    <td>amit@example.com</td>
+                    <td><span class="role-badge">Vendor</span></td>
+                    <td>22 Nov 2026</td>
+                    <td><span class="user-status active-status">Active</span></td>
+                </tr>
+
+                <tr data-role="vendor">
+                    <td>USR004</td>
+                    <td>Neha Singh</td>
+                    <td>neha@example.com</td>
+                    <td><span class="role-badge">Vendor</span></td>
+                    <td>24 Nov 2026</td>
+                    <td><span class="user-status inactive-status">Inactive</span></td>
+                </tr>
+
+                <tr data-role="employee">
+                    <td>USR005</td>
+                    <td>Rohit Gupta</td>
+                    <td>rohit@example.com</td>
+                    <td><span class="role-badge">Employee</span></td>
+                    <td>25 Nov 2026</td>
+                    <td><span class="user-status active-status">Active</span></td>
+                </tr>
+
+                <tr data-role="employee">
+                    <td>USR006</td>
+                    <td>Anjali Singh</td>
+                    <td>anjali@example.com</td>
+                    <td><span class="role-badge">Employee</span></td>
+                    <td>26 Nov 2026</td>
+                    <td><span class="user-status active-status">Active</span></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="empty-message" id="emptyMessage">
+            No users found.
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("userSearch");
+    const roleFilter = document.getElementById("roleFilter");
+    const tableBody = document.getElementById("userTableBody");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    function filterUsers() {
+
+        const searchValue = searchInput.value.trim().toLowerCase();
+        const selectedRole = roleFilter.value;
+
+        const rows = tableBody.querySelectorAll("tr");
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const rowText = row.textContent.toLowerCase();
+            const userRole = row.dataset.role;
+
+            const matchesSearch = rowText.includes(searchValue);
+
+            const matchesRole =
+                selectedRole === "all" ||
+                selectedRole === userRole;
+
+            if (matchesSearch && matchesRole) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+        emptyMessage.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterUsers);
+    roleFilter.addEventListener("change", filterUsers);
+
+});
+</script>
+
+</body>
+</html>

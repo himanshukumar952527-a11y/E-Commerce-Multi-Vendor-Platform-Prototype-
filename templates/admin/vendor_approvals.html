@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Approvals | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .admin-container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .approval-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .approval-table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .approval-table-section h2 {
+            color: #102a43;
+            margin-bottom: 20px;
+        }
+
+        .approval-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .approval-table th,
+        .approval-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .approval-table th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .approval-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .approval-btn {
+            padding: 8px 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .view-btn {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .approval-empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            display: none;
+        }
+
+        @media(max-width: 700px) {
+            .approval-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="admin-container">
+
+    <a href="/admin/dashboard">← Back to Admin Dashboard</a>
+
+    <div class="welcome-section" style="margin-top:20px;">
+        <h1>Vendor Approvals</h1>
+        <p>Review and manage vendor registration applications.</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <section class="approval-stats">
+
+        <div class="stat-card">
+            <span class="emoji">📋</span>
+            <h2 id="totalApplications">5</h2>
+            <p>Total Applications</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">⏳</span>
+            <h2 id="pendingApplications">3</h2>
+            <p>Pending Applications</p>
+        </div>
+
+        <div class="stat-card">
+            <span class="emoji">✅</span>
+            <h2 id="approvedApplications">1</h2>
+            <p>Approved Vendors</p>
+        </div>
+
+    </section>
+
+    <!-- Applications Table -->
+    <section class="approval-table-section">
+
+        <h2>Vendor Applications</h2>
+
+        <table class="approval-table">
+
+            <thead>
+                <tr>
+                    <th>Business Name</th>
+                    <th>Owner Name</th>
+                    <th>Email</th>
+                    <th>Application Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="vendorTableBody">
+
+                <tr data-status="pending">
+                    <td>Fashion Hub</td>
+                    <td>Rahul Sharma</td>
+                    <td>rahul@example.com</td>
+                    <td>25 Nov 2026</td>
+                    <td><span class="approval-status pending">Pending</span></td>
+                    <td><button class="approval-btn view-btn">View</button></td>
+                </tr>
+
+                <tr data-status="pending">
+                    <td>Tech World</td>
+                    <td>Amit Kumar</td>
+                    <td>amit@example.com</td>
+                    <td>26 Nov 2026</td>
+                    <td><span class="approval-status pending">Pending</span></td>
+                    <td><button class="approval-btn view-btn">View</button></td>
+                </tr>
+
+                <tr data-status="approved">
+                    <td>Style Store</td>
+                    <td>Priya Verma</td>
+                    <td>priya@example.com</td>
+                    <td>24 Nov 2026</td>
+                    <td><span class="approval-status approved">Approved</span></td>
+                    <td><button class="approval-btn view-btn">View</button></td>
+                </tr>
+
+                <tr data-status="pending">
+                    <td>Home Essentials</td>
+                    <td>Neha Singh</td>
+                    <td>neha@example.com</td>
+                    <td>27 Nov 2026</td>
+                    <td><span class="approval-status pending">Pending</span></td>
+                    <td><button class="approval-btn view-btn">View</button></td>
+                </tr>
+
+                <tr data-status="rejected">
+                    <td>Gadget Zone</td>
+                    <td>Rohit Gupta</td>
+                    <td>rohit@example.com</td>
+                    <td>23 Nov 2026</td>
+                    <td><span class="approval-status rejected">Rejected</span></td>
+                    <td><button class="approval-btn view-btn">View</button></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="approval-empty" id="emptyMessage">
+            No vendor applications found.
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tableBody = document.getElementById("vendorTableBody");
+
+    // Update application statistics
+    function updateStats() {
+
+        const rows = tableBody.querySelectorAll("tr");
+
+        let total = rows.length;
+        let pending = 0;
+        let approved = 0;
+
+        rows.forEach(function (row) {
+            if (row.dataset.status === "pending") pending++;
+            if (row.dataset.status === "approved") approved++;
+        });
+
+        document.getElementById("totalApplications").textContent = total;
+        document.getElementById("pendingApplications").textContent = pending;
+        document.getElementById("approvedApplications").textContent = approved;
+    }
+
+    // View vendor details (basic demo)
+    tableBody.addEventListener("click", function (event) {
+
+        if (!event.target.classList.contains("view-btn")) return;
+
+        const row = event.target.closest("tr");
+        const cells = row.querySelectorAll("td");
+
+        alert(
+            "Vendor Details\n\n" +
+            "Business: " + cells[0].textContent + "\n" +
+            "Owner: " + cells[1].textContent + "\n" +
+            "Email: " + cells[2].textContent + "\n" +
+            "Application Date: " + cells[3].textContent + "\n" +
+            "Status: " + row.dataset.status
+        );
+    });
+
+    updateStats();
+
+});
+</script>
+
+</body>
+</html>

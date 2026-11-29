@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+        .support-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .support-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .support-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .support-card h2 {
+            color: #102a43;
+            margin: 10px 0 5px;
+        }
+
+        .support-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .support-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .support-table th,
+        .support-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .support-table th {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .ticket-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .open { background: #fee2e2; color: #b91c1c; }
+        .progress { background: #fef3c7; color: #92400e; }
+        .resolved { background: #dcfce7; color: #166534; }
+
+        .view-btn {
+            background: #1769aa;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .support-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 18px;
+            color: #102a43;
+        }
+
+        .modal-content label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: 600;
+        }
+
+        .modal-content select,
+        .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .modal-content textarea {
+            min-height: 90px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .modal-actions button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #1769aa;
+            color: white;
+        }
+
+        .close-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        @media(max-width: 800px) {
+            .support-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .support-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="support-container">
+
+    <a href="/employee/dashboard">← Back to Employee Dashboard</a>
+
+    <div class="welcome-section" style="margin-top:20px;">
+        <h1>Customer Support</h1>
+        <p>Manage customer complaints and support requests.</p>
+    </div>
+
+    <section class="support-stats">
+
+        <div class="support-card">
+            <span>🎫 Total Tickets</span>
+            <h2 id="totalTickets">5</h2>
+        </div>
+
+        <div class="support-card">
+            <span>🔴 Open</span>
+            <h2 id="openTickets">2</h2>
+        </div>
+
+        <div class="support-card">
+            <span>🟡 In Progress</span>
+            <h2 id="progressTickets">2</h2>
+        </div>
+
+        <div class="support-card">
+            <span>🟢 Resolved</span>
+            <h2 id="resolvedTickets">1</h2>
+        </div>
+
+    </section>
+
+    <section class="support-card">
+
+        <h2 style="margin-bottom:20px;">Support Tickets</h2>
+
+        <div class="support-table-wrapper">
+            <table class="support-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Customer</th>
+                        <th>Issue</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ticketTableBody">
+
+                    <tr data-id="TKT1001" data-issue="Payment deducted but order not placed" data-priority="High" data-status="Open">
+                        <td>TKT1001</td>
+                        <td>Rahul Sharma</td>
+                        <td>Payment issue</td>
+                        <td>High</td>
+                        <td><span class="ticket-status open">Open</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TKT1002" data-issue="Product delivered in damaged condition" data-priority="Medium" data-status="In Progress">
+                        <td>TKT1002</td>
+                        <td>Priya Verma</td>
+                        <td>Damaged product</td>
+                        <td>Medium</td>
+                        <td><span class="ticket-status progress">In Progress</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TKT1003" data-issue="Customer wants to cancel the order" data-priority="Low" data-status="Open">
+                        <td>TKT1003</td>
+                        <td>Amit Kumar</td>
+                        <td>Order cancellation</td>
+                        <td>Low</td>
+                        <td><span class="ticket-status open">Open</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TKT1004" data-issue="Refund has not been received" data-priority="High" data-status="In Progress">
+                        <td>TKT1004</td>
+                        <td>Neha Singh</td>
+                        <td>Refund issue</td>
+                        <td>High</td>
+                        <td><span class="ticket-status progress">In Progress</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                    <tr data-id="TKT1005" data-issue="Customer requested a delivery update" data-priority="Low" data-status="Resolved">
+                        <td>TKT1005</td>
+                        <td>Rohit Gupta</td>
+                        <td>Delivery query</td>
+                        <td>Low</td>
+                        <td><span class="ticket-status resolved">Resolved</span></td>
+                        <td><button class="view-btn">View</button></td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Ticket Details Modal -->
+<div class="support-modal" id="ticketModal">
+    <div class="modal-content">
+
+        <h2>Ticket Details</h2>
+
+        <p><strong>Ticket ID:</strong> <span id="modalTicketId"></span></p>
+        <p><strong>Issue:</strong> <span id="modalIssue"></span></p>
+        <p><strong>Priority:</strong> <span id="modalPriority"></span></p>
+
+        <label for="ticketStatus">Update Status</label>
+        <select id="ticketStatus">
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+        </select>
+
+        <label for="employeeResponse">Employee Response</label>
+        <textarea id="employeeResponse" placeholder="Enter response or resolution notes..."></textarea>
+
+        <div class="modal-actions">
+            <button class="close-btn" id="closeModal">Close</button>
+            <button class="save-btn" id="saveTicket">Save Changes</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const tableBody = document.getElementById("ticketTableBody");
+    const modal = document.getElementById("ticketModal");
+
+    let selectedRow = null;
+
+    function updateTicketStats() {
+        const rows = [...tableBody.querySelectorAll("tr")];
+
+        document.getElementById("totalTickets").textContent = rows.length;
+        document.getElementById("openTickets").textContent =
+            rows.filter(row => row.dataset.status === "Open").length;
+        document.getElementById("progressTickets").textContent =
+            rows.filter(row => row.dataset.status === "In Progress").length;
+        document.getElementById("resolvedTickets").textContent =
+            rows.filter(row => row.dataset.status === "Resolved").length;
+    }
+
+    tableBody.addEventListener("click", function(e) {
+        if (!e.target.classList.contains("view-btn")) return;
+
+        selectedRow = e.target.closest("tr");
+
+        document.getElementById("modalTicketId").textContent = selectedRow.dataset.id;
+        document.getElementById("modalIssue").textContent = selectedRow.dataset.issue;
+        document.getElementById("modalPriority").textContent = selectedRow.dataset.priority;
+        document.getElementById("ticketStatus").value = selectedRow.dataset.status;
+        document.getElementById("employeeResponse").value = "";
+
+        modal.style.display = "flex";
+    });
+
+    document.getElementById("closeModal").addEventListener("click", function() {
+        modal.style.display = "none";
+    });
+
+    document.getElementById("saveTicket").addEventListener("click", function() {
+        if (!selectedRow) return;
+
+        const status = document.getElementById("ticketStatus").value;
+        const response = document.getElementById("employeeResponse").value.trim();
+
+        if (status === "Resolved" && !response) {
+            alert("Please enter resolution notes before resolving the ticket.");
+            return;
+        }
+
+        selectedRow.dataset.status = status;
+
+        const statusCell = selectedRow.children[4];
+        statusCell.innerHTML = "";
+
+        const badge = document.createElement("span");
+        badge.className = "ticket-status";
+        badge.textContent = status;
+
+        if (status === "Open") badge.classList.add("open");
+        if (status === "In Progress") badge.classList.add("progress");
+        if (status === "Resolved") badge.classList.add("resolved");
+
+        statusCell.appendChild(badge);
+
+        updateTicketStats();
+        modal.style.display = "none";
+
+        alert("Ticket updated successfully! (Demo)");
+    });
+
+    updateTicketStats();
+</script>
+
+</body>
+</html>
