@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+    
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Market<span>Hub</span></a>
+        <a href="/" class="back-home">Visit Marketplace</a>
+    </header>
+
+    <main class="admin-dashboard">
+
+        <section class="admin-welcome">
+            <h1>Admin Control Panel 🛡️</h1>
+            <p>Monitor and manage the complete MarketHub marketplace.</p>
+            <p style="margin-top:12px;">Account: <strong>Demo Admin</strong></p>
+        </section>
+
+        <section class="admin-stats">
+
+            <div class="stat-card">
+                <div class="emoji">👥</div>
+                <h2>0</h2>
+                <p>Total Users</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="emoji">🏪</div>
+                <h2>0</h2>
+                <p>Total Vendors</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="emoji">📦</div>
+                <h2>0</h2>
+                <p>Total Products</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="emoji">🛒</div>
+                <h2>0</h2>
+                <p>Total Orders</p>
+            </div>
+
+        </section>
+
+        <h2 style="margin-bottom:20px;">Platform Management</h2>
+
+        <section class="admin-actions">
+
+            <a href="#" class="action-card">
+                <div class="emoji">🏪</div>
+                <h3>Vendor Approvals</h3>
+                <p>Review and approve seller applications.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">👥</div>
+                <h3>User Management</h3>
+                <p>Manage customer and employee accounts.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">📦</div>
+                <h3>Product Management</h3>
+                <p>Monitor and manage marketplace products.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">🛍️</div>
+                <h3>Order Management</h3>
+                <p>Monitor customer orders and sub-orders.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">💰</div>
+                <h3>Commission Management</h3>
+                <p>Manage platform commission policies.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">💳</div>
+                <h3>Payment Management</h3>
+                <p>Monitor payment transactions and refunds.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">📊</div>
+                <h3>Reports & Analytics</h3>
+                <p>View marketplace performance reports.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">🎫</div>
+                <h3>Support Management</h3>
+                <p>Manage customer support tickets.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">⚙️</div>
+                <h3>Platform Settings</h3>
+                <p>Manage platform configurations.</p>
+            </a>
+
+        </section>
+
+        <section class="admin-section">
+            <h2>Pending Vendor Applications</h2>
+
+            <div class="empty-state">
+                <div class="emoji">📋</div>
+                <h3>No pending applications</h3>
+                <p>New vendor applications will appear here.</p>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

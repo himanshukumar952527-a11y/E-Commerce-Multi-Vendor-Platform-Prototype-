@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-navbar">
+        <a href="/" class="logo">Market<span>Hub</span></a>
+        <a href="/" class="back-home">← Back to Home</a>
+    </header>
+
+    <main class="auth-container">
+        <section class="auth-card">
+
+            <div class="auth-heading">
+                <div class="auth-icon">🛍️</div>
+                <h1>Create Account</h1>
+                <p>Join MarketHub and start shopping today.</p>
+            </div>
+
+            <form id="registerForm">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name"
+                           placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email"
+                           placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone"
+                           placeholder="Enter your phone number"
+                           pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Create a password" minlength="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password"
+                           name="confirm_password"
+                           placeholder="Confirm your password" minlength="8" required>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="auth-divider"><span>OR</span></div>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="/login">Login</a>
+            </p>
+
+        </section>
+
+        <div class="auth-footer">
+            © 2026 MarketHub. All rights reserved.
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

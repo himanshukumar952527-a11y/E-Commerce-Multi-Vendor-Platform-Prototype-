@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Market<span>Hub</span></a>
+        <a href="/" class="back-home">Continue Shopping</a>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="welcome-section">
+            <h1>Welcome to MarketHub! 👋</h1>
+            <p>Manage your shopping activities from one place.</p>
+        </section>
+
+        <section class="dashboard-grid">
+
+            <a href="#" class="dashboard-card">
+                <div class="emoji">📦</div>
+                <h3>My Orders</h3>
+                <p>View and track your orders.</p>
+            </a>
+
+            <a href="#" class="dashboard-card">
+                <div class="emoji">🛒</div>
+                <h3>My Cart</h3>
+                <p>Review products in your cart.</p>
+            </a>
+
+            <a href="#" class="dashboard-card">
+                <div class="emoji">❤️</div>
+                <h3>Wishlist</h3>
+                <p>View your saved products.</p>
+            </a>
+
+            <a href="#" class="dashboard-card">
+                <div class="emoji">👤</div>
+                <h3>My Profile</h3>
+                <p>Manage your personal details.</p>
+            </a>
+
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Recent Orders</h2>
+
+            <div class="empty-orders">
+                <div class="emoji">📦</div>
+                <h3>No orders yet!</h3>
+                <p>Your recent orders will appear here.</p>
+                <br>
+                <a href="/" class="auth-submit"
+                   style="display:inline-block; text-decoration:none;">
+                    Start Shopping
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

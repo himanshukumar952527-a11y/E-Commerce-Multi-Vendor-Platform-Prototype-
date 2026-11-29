@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Market<span>Hub</span></a>
+        <a href="/" class="back-home">Visit Marketplace</a>
+    </header>
+
+    <main class="employee-dashboard">
+
+        <section class="employee-welcome">
+            <h1>Employee Dashboard 👋</h1>
+            <p>Manage your assigned tasks and daily operations.</p>
+            <p style="margin-top:12px;">Account: <strong>Demo Employee</strong></p>
+        </section>
+
+        <section class="employee-stats">
+
+            <div class="stat-card">
+                <div class="emoji">📋</div>
+                <h2>0</h2>
+                <p>Assigned Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="emoji">⏳</div>
+                <h2>0</h2>
+                <p>Pending Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="emoji">✅</div>
+                <h2>0</h2>
+                <p>Completed Tasks</p>
+            </div>
+
+        </section>
+
+        <h2 style="margin-bottom:20px;">Work Management</h2>
+
+        <section class="employee-actions">
+
+            <a href="#" class="action-card">
+                <div class="emoji">📋</div>
+                <h3>My Tasks</h3>
+                <p>View tasks assigned by Admin.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">🏪</div>
+                <h3>Vendor Applications</h3>
+                <p>Review vendor application details.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">📦</div>
+                <h3>Order Operations</h3>
+                <p>Assist with order-related activities.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">🎫</div>
+                <h3>Support Tickets</h3>
+                <p>View and handle assigned support tickets.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">🔔</div>
+                <h3>Notifications</h3>
+                <p>Check important work updates.</p>
+            </a>
+
+            <a href="#" class="action-card">
+                <div class="emoji">👤</div>
+                <h3>My Profile</h3>
+                <p>View your employee information.</p>
+            </a>
+
+        </section>
+
+        <section class="employee-section">
+            <h2>Recent Tasks</h2>
+
+            <div class="empty-state">
+                <div class="emoji">🗂️</div>
+                <h3>No tasks assigned yet!</h3>
+                <p>Your assigned tasks will appear here.</p>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

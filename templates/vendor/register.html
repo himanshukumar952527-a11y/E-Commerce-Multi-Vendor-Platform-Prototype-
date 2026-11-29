@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Seller | MarketHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-navbar">
+        <a href="/" class="logo">Market<span>Hub</span></a>
+        <a href="/" class="back-home">← Back to Home</a>
+    </header>
+
+    <main class="auth-container">
+        <section class="auth-card">
+
+            <div class="auth-heading">
+                <div class="auth-icon">🏪</div>
+                <h1>Become a Seller</h1>
+                <p>Start your business journey with MarketHub.</p>
+            </div>
+
+            <form id="vendorRegisterForm">
+
+                <h3>Business Information</h3>
+
+                <div class="form-group">
+                    <label for="business_name">Business Name</label>
+                    <input type="text" id="business_name" required
+                           placeholder="Enter your business name">
+                </div>
+
+                <div class="form-group">
+                    <label for="business_type">Business Type</label>
+                    <select id="business_type" required>
+                        <option value="">Select business type</option>
+                        <option value="individual">Individual Seller</option>
+                        <option value="proprietorship">Proprietorship</option>
+                        <option value="partnership">Partnership</option>
+                        <option value="company">Private Limited Company</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="owner_name">Owner Full Name</label>
+                    <input type="text" id="owner_name" required
+                           placeholder="Enter owner's full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="vendor_email">Business Email</label>
+                    <input type="email" id="vendor_email" required
+                           placeholder="Enter business email">
+                </div>
+
+                <div class="form-group">
+                    <label for="vendor_phone">Phone Number</label>
+                    <input type="tel" id="vendor_phone" maxlength="10"
+                           pattern="[0-9]{10}" required
+                           placeholder="10-digit mobile number">
+                </div>
+
+                <div class="form-group">
+                    <label for="gst_number">GST Number (Optional)</label>
+                    <input type="text" id="gst_number" maxlength="15"
+                           placeholder="Enter GSTIN if available">
+                </div>
+
+                <h3>Business Address</h3>
+
+                <div class="form-group">
+                    <label for="address">Full Address</label>
+                    <textarea id="address" rows="3" required
+                              placeholder="Enter complete business address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" required
+                           placeholder="Enter city">
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <input type="text" id="state" required
+                           placeholder="Enter state">
+                </div>
+
+                <div class="form-group">
+                    <label for="pincode">PIN Code</label>
+                    <input type="text" id="pincode" maxlength="6"
+                           pattern="[0-9]{6}" required
+                           placeholder="6-digit PIN code">
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Submit Seller Application
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="/login">Login</a>
+            </p>
+
+        </section>
+
+        <div class="auth-footer">
+            © 2026 MarketHub. All rights reserved.
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+
+</body>
+</html>
